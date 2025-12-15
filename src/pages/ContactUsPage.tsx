@@ -1,6 +1,53 @@
 import { MapPin, Phone, Mail, Clock, Send, MessageSquare } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { axiosInstance } from "../config/axios.config";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import toast from "react-hot-toast";
+
+interface ContactFormData {
+  name: string;
+  email: string;
+  message: string;
+}
 
 export function ContactUsPage() {
+  const [formData, setFormData] = useState<ContactFormData>({
+    name: "",
+    email: "",
+    message: "",
+  });
+
+  const contactMutation = useMutation({
+    mutationFn: async (data: ContactFormData) => {
+      const response = await axiosInstance.post("/api/v1/contact-us", data);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success("Your message has been sent successfully! We'll get back to you soon.");
+      setFormData({ name: "", email: "", message: "" });
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        "An error occurred while sending your message. Please try again.";
+      toast.error(errorMessage);
+    },
+  });
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    contactMutation.mutate(formData);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-rose-50 via-white to-gray-50">
       {/* Breadcrumb and Title Section */}
@@ -141,7 +188,7 @@ export function ContactUsPage() {
               Fill out the form below and we'll get back to you as soon as possible.
             </p>
 
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               {/* Name Field */}
               <div>
                 <label
@@ -154,9 +201,12 @@ export function ContactUsPage() {
                   type="text"
                   id="name"
                   name="name"
+                  value={formData.name}
+                  onChange={handleChange}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all duration-200 hover:border-rose-300"
                   placeholder="Enter your name"
                   required
+                  disabled={contactMutation.isPending}
                 />
               </div>
 
@@ -172,9 +222,12 @@ export function ContactUsPage() {
                   type="email"
                   id="email"
                   name="email"
+                  value={formData.email}
+                  onChange={handleChange}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all duration-200 hover:border-rose-300"
                   placeholder="Enter your email"
                   required
+                  disabled={contactMutation.isPending}
                 />
               </div>
 
@@ -189,19 +242,32 @@ export function ContactUsPage() {
                 <textarea
                   id="message"
                   name="message"
+                  value={formData.message}
+                  onChange={handleChange}
                   rows={6}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 resize-none transition-all duration-200 hover:border-rose-300"
                   placeholder="Tell us how we can help you..."
+                  disabled={contactMutation.isPending}
                 ></textarea>
               </div>
 
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-4 px-6 rounded-lg hover:from-rose-700 hover:to-pink-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
+                disabled={contactMutation.isPending}
+                className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-4 px-6 rounded-lg hover:from-rose-700 hover:to-pink-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
-                <Send className="w-5 h-5" />
-                Send Message
+                {contactMutation.isPending ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-5 h-5" />
+                    Send Message
+                  </>
+                )}
               </button>
             </form>
           </div>

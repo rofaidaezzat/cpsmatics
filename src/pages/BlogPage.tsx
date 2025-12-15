@@ -1,226 +1,330 @@
-import { Calendar, User, Clock, ArrowRight } from "lucide-react";
+import { Calendar, Clock, ArrowRight, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../config/axios.config";
+import { useState } from "react";
+
+interface Blog {
+  _id: string;
+  title: string;
+  slug: string;
+  content: string;
+  images: string[];
+  category: {
+    _id: string;
+    name: string;
+    slug?: string;
+  } | null;
+  tags: string[];
+  createdAt: string;
+  id: string;
+}
+
+interface BlogsResponse {
+  status: string;
+  code: number;
+  results: number;
+  pagination: {
+    currentPage: number;
+    limit: number;
+    numberOfPages: number;
+  };
+  data: {
+    blogs: Blog[];
+  };
+}
+
+interface BlogDetailResponse {
+  status: string;
+  code: number;
+  message: string;
+  data: Blog;
+}
 
 export function BlogPage() {
-  const featuredPost = {
-    image:
-      "https://images.unsplash.com/photo-1512178295672-8e697a3412f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWF1dHklMjBibG9nJTIwbWFrZXVwfGVufDF8fHx8MTc2NDU5MDg3Nnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    title: "The Ultimate Guide to Winter Skincare Routine",
-    excerpt:
-      "Discover the essential steps and products you need to keep your skin hydrated, healthy, and glowing throughout the cold winter months.",
-    author: "Sarah Chen",
-    date: "Nov 28, 2024",
-    readTime: "8 min read",
-    category: "Skincare",
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedBlogId, setSelectedBlogId] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Fetch blogs
+  const {
+    data: blogsData,
+    isLoading,
+    isError,
+  } = useQuery<BlogsResponse>({
+    queryKey: ["blogs", currentPage, selectedCategory],
+    queryFn: async () => {
+      try {
+        const params: Record<string, string> = {
+          page: currentPage.toString(),
+        };
+        if (selectedCategory && selectedCategory !== "All") {
+          params.category = selectedCategory;
+        }
+        const response = await axiosInstance.get("/api/v1/blogs", { params });
+        return response.data;
+      } catch (error: unknown) {
+        // If category filter fails, try without category filter
+        if (selectedCategory && selectedCategory !== "All") {
+          console.warn("Category filter failed, loading all blogs instead");
+          const response = await axiosInstance.get("/api/v1/blogs", {
+            params: { page: currentPage.toString() },
+          });
+          return response.data;
+        }
+        throw error;
+      }
+    },
+    retry: 1,
+    retryDelay: 1000,
+  });
+
+  const blogs = blogsData?.data?.blogs || [];
+  const blogPosts = blogs; // All blogs for grid
+
+  // Fetch blog details when modal is open
+  const { data: blogDetail, isLoading: isLoadingDetail } =
+    useQuery<BlogDetailResponse>({
+      queryKey: ["blog-detail", selectedBlogId],
+      queryFn: async () => {
+        const response = await axiosInstance.get(
+          `/api/v1/blogs/${selectedBlogId}`
+        );
+        return response.data;
+      },
+      enabled: !!selectedBlogId && isModalOpen,
+    });
+
+  const handleReadMore = (blogId: string) => {
+    setSelectedBlogId(blogId);
+    setIsModalOpen(true);
   };
 
-  const blogPosts = [
-    {
-      id: 1,
-      image:
-        "https://images.unsplash.com/photo-1599847987657-881f11b92a75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2luY2FyZSUyMHJvdXRpbmV8ZW58MXx8fHwxNzY0NTg3MzQxfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      title: "10 Makeup Trends to Try This Season",
-      excerpt:
-        "From bold lips to natural glows, explore the hottest makeup trends that are taking over this season.",
-      author: "Emma Rodriguez",
-      date: "Nov 25, 2024",
-      readTime: "5 min read",
-      category: "Makeup",
-    },
-    {
-      id: 2,
-      image:
-        "https://images.unsplash.com/photo-1585049303349-6680e6179692?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWF1dHklMjB0dXRvcmlhbHxlbnwxfHx8fDE3NjQ1MDk3MjV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      title: "How to Choose the Perfect Foundation Shade",
-      excerpt:
-        "Finding the right foundation can be tricky. Here's our expert guide to matching your skin tone perfectly.",
-      author: "Michael Anderson",
-      date: "Nov 22, 2024",
-      readTime: "6 min read",
-      category: "Tutorial",
-    },
-    {
-      id: 3,
-      image:
-        "https://images.unsplash.com/photo-1764333746618-6285bf70db23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYWtldXAlMjB0aXBzfGVufDF8fHx8MTc2NDU5MDg3N3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      title: "The Benefits of Natural Ingredients in Skincare",
-      excerpt:
-        "Learn why switching to natural skincare products can transform your skin and overall wellness.",
-      author: "Dr. Sarah Chen",
-      date: "Nov 20, 2024",
-      readTime: "7 min read",
-      category: "Skincare",
-    },
-    {
-      id: 4,
-      image:
-        "https://images.unsplash.com/photo-1512178295672-8e697a3412f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWF1dHklMjBibG9nJTIwbWFrZXVwfGVufDF8fHx8MTc2NDU5MDg3Nnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      title: "Evening Skincare Routine: A Step-by-Step Guide",
-      excerpt:
-        "Maximize your beauty sleep with our comprehensive evening skincare routine for all skin types.",
-      author: "Emma Rodriguez",
-      date: "Nov 18, 2024",
-      readTime: "9 min read",
-      category: "Skincare",
-    },
-    {
-      id: 5,
-      image:
-        "https://images.unsplash.com/photo-1599847987657-881f11b92a75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2luY2FyZSUyMHJvdXRpbmV8ZW58MXx8fHwxNzY0NTg3MzQxfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      title: "Bold Lip Colors for Every Skin Tone",
-      excerpt:
-        "Find your perfect bold lip shade with our comprehensive guide to lipstick colors for different skin tones.",
-      author: "Michael Anderson",
-      date: "Nov 15, 2024",
-      readTime: "4 min read",
-      category: "Makeup",
-    },
-    {
-      id: 6,
-      image:
-        "https://images.unsplash.com/photo-1585049303349-6680e6179692?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWF1dHklMjB0dXRvcmlhbHxlbnwxfHx8fDE3NjQ1MDk3MjV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      title: "Understanding Skincare Ingredients",
-      excerpt:
-        "Decode your product labels and learn which ingredients your skin truly needs for optimal health.",
-      author: "Dr. Sarah Chen",
-      date: "Nov 12, 2024",
-      readTime: "10 min read",
-      category: "Skincare",
-    },
-  ];
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedBlogId(null);
+  };
 
-  const categories = [
-    "All",
-    "Skincare",
-    "Makeup",
-    "Tutorial",
-    "Tips & Tricks",
-    "Product Reviews",
-  ];
+  // Extract unique categories from blogs
+  const categoriesFromBlogs = Array.from(
+    new Set(
+      blogs
+        .map((blog) => blog.category?.name)
+        .filter((name): name is string => !!name)
+    )
+  );
+  const categories = ["All", ...categoriesFromBlogs];
+
+  // Helper function to format date
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  // Helper function to calculate read time (estimate: 200 words per minute)
+  const calculateReadTime = (content: string) => {
+    const words = content.split(/\s+/).length;
+    const minutes = Math.ceil(words / 200);
+    return `${minutes} min read`;
+  };
+
+  // Helper function to get excerpt from content
+  const getExcerpt = (content: string, maxLength: number = 150) => {
+    if (content.length <= maxLength) return content;
+    return content.substring(0, maxLength).trim() + "...";
+  };
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Page Header */}
-      <div className="bg-rose-600 text-white">
-        <div className="container mx-auto px-4 py-16 text-center">
-          <h1 className="text-5xl mb-4">Beauty Blog</h1>
-          <p className="text-xl text-rose-100 max-w-2xl mx-auto">
-            Tips, tutorials, and expert advice to help you look and feel your
-            best
-          </p>
+      {/* Breadcrumb and Title Section */}
+      <div className="bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-100">
+        <div className="container mx-auto px-4 py-8 md:py-12">
+          <div className="text-center animate-fade-in">
+            <p className="text-xs md:text-sm text-rose-600 mb-3 font-medium tracking-wide">
+              Home / Blog
+            </p>
+            <h1 className="text-4xl md:text-5xl font-serif text-gray-900 mb-4">
+              Blog
+            </h1>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Stay updated with the latest beauty tips, trends, and tutorials
+              from our experts.
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-12">
-        {/* Featured Post */}
-        <div className="mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-gray-50 overflow-hidden">
-            <div className="h-full">
-              <img
-                src={featuredPost.image}
-                alt={featuredPost.title}
-                className="w-full h-full object-cover min-h-[400px]"
-              />
-            </div>
-            <div className="p-8 lg:p-12">
-              <span className="bg-rose-600 text-white px-4 py-1 text-sm mb-4 inline-block">
-                Featured
-              </span>
-              <h2 className="text-4xl mb-4">{featuredPost.title}</h2>
-              <p className="text-gray-600 mb-6 leading-relaxed">
-                {featuredPost.excerpt}
-              </p>
-              <div className="flex items-center gap-6 text-sm text-gray-600 mb-6">
-                <div className="flex items-center gap-2">
-                  <User className="w-4 h-4" />
-                  {featuredPost.author}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  {featuredPost.date}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  {featuredPost.readTime}
-                </div>
-              </div>
-              <button className="bg-rose-600 hover:bg-rose-700 text-white px-8 py-3 inline-flex items-center gap-2 transition-colors">
-                Read More
-                <ArrowRight className="w-4 h-4" />
-              </button>
+      <div className="container mx-auto px-4 py-3">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center">
+              <div className="w-12 h-12 border-4 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-gray-600">Loading blogs...</p>
             </div>
           </div>
-        </div>
-
-        {/* Category Filter */}
-        <div className="mb-12">
-          <div className="flex flex-wrap gap-3">
-            {categories.map((category) => (
-              <button
-                key={category}
-                className="px-6 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors"
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Blog Posts Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-          {blogPosts.map((post) => (
-            <article key={post.id} className="group cursor-pointer">
-              <div className="overflow-hidden mb-4">
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <span className="text-sm text-rose-600 mb-2 inline-block">
-                {post.category}
-              </span>
-              <h3 className="text-xl mb-3 group-hover:text-rose-600 transition-colors">
-                {post.title}
-              </h3>
-              <p className="text-gray-600 mb-4 leading-relaxed">
-                {post.excerpt}
+        ) : isError ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center">
+              <p className="text-red-600 mb-2">Failed to load blogs</p>
+              <p className="text-gray-500 text-sm mb-4">
+                {selectedCategory !== "All"
+                  ? `Failed to load blogs for category "${selectedCategory}". Showing all blogs instead.`
+                  : "Please try again later"}
               </p>
-              <div className="flex items-center gap-4 text-sm text-gray-500">
-                <div className="flex items-center gap-1">
-                  <User className="w-4 h-4" />
-                  {post.author}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Calendar className="w-4 h-4" />
-                  {post.date}
-                </div>
-              </div>
-              <div className="mt-4">
-                <button className="text-rose-600 hover:underline inline-flex items-center gap-2">
-                  Read More
-                  <ArrowRight className="w-4 h-4" />
+              {selectedCategory !== "All" && (
+                <button
+                  onClick={() => {
+                    setSelectedCategory("All");
+                    setCurrentPage(1);
+                  }}
+                  className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition-colors"
+                >
+                  Show All Blogs
                 </button>
+              )}
+            </div>
+          </div>
+        ) : blogs.length === 0 ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center">
+              <p className="text-gray-600 mb-2">No blogs found</p>
+              <p className="text-gray-500 text-sm">
+                Try selecting a different category
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Category Filter */}
+            <div className="mb-16 mt-8">
+              <div className="flex flex-wrap gap-3 justify-center">
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    onClick={() => {
+                      setSelectedCategory(category);
+                      setCurrentPage(1);
+                    }}
+                    className={`px-6 py-2 transition-all duration-200 rounded-lg font-medium ${
+                      selectedCategory === category
+                        ? "bg-rose-600 text-white shadow-md"
+                        : "bg-white text-gray-700 border border-gray-300 hover:border-rose-300 hover:text-rose-600"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
               </div>
-            </article>
-          ))}
-        </div>
+            </div>
 
-        {/* Pagination */}
-        <div className="flex justify-center gap-2">
-          <button className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors">
-            Previous
-          </button>
-          <button className="px-4 py-2 bg-rose-600 text-white">1</button>
-          <button className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors">
-            2
-          </button>
-          <button className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors">
-            3
-          </button>
-          <button className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors">
-            Next
-          </button>
-        </div>
+            {/* Blog Posts Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12 justify-items-center">
+              {blogPosts.map((post) => (
+                <article
+                  key={post._id}
+                  className="relative flex flex-col w-80 rounded-xl bg-white bg-clip-border text-gray-700 shadow-md hover:shadow-xl transition-shadow duration-300 mx-auto"
+                >
+                  {/* Image Header */}
+                  <div className="relative mx-4 -mt-6 h-40 overflow-hidden rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-border text-white shadow-lg shadow-rose-500/40">
+                    <img
+                      src={
+                        post.images?.[0] ||
+                        "https://via.placeholder.com/800x600"
+                      }
+                      alt={post.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-6">
+                    {post.category?.name && (
+                      <span className="text-sm text-rose-600 mb-2 inline-block font-semibold">
+                        {post.category.name}
+                      </span>
+                    )}
+                    <h5 className="mb-2 block font-sans text-xl font-semibold leading-snug tracking-normal text-gray-900 antialiased">
+                      {post.title}
+                    </h5>
+                    <p className="block font-sans text-base font-light leading-relaxed text-gray-600 antialiased">
+                      {getExcerpt(post.content, 100)}
+                    </p>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="p-6 pt-0">
+                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        {formatDate(post.createdAt)}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {calculateReadTime(post.content)}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleReadMore(post._id)}
+                      className="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
+                    >
+                      Read More
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Pagination */}
+            {blogsData?.pagination &&
+              blogsData.pagination.numberOfPages > 1 && (
+                <div className="flex justify-center gap-2 mt-12 mb-8">
+                  <button
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.max(1, prev - 1))
+                    }
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  {Array.from(
+                    { length: blogsData.pagination.numberOfPages },
+                    (_, i) => i + 1
+                  ).map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`px-4 py-2 border transition-colors ${
+                        currentPage === page
+                          ? "bg-rose-600 text-white border-rose-600"
+                          : "border-gray-300 hover:border-rose-600 hover:text-rose-600"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() =>
+                      setCurrentPage((prev) =>
+                        Math.min(blogsData.pagination.numberOfPages, prev + 1)
+                      )
+                    }
+                    disabled={
+                      currentPage === blogsData.pagination.numberOfPages
+                    }
+                    className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+          </>
+        )}
       </div>
 
       {/* Newsletter CTA */}
@@ -243,6 +347,114 @@ export function BlogPage() {
           </div>
         </div>
       </div>
+
+      {/* Blog Detail Modal */}
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+          onClick={handleCloseModal}
+        >
+          <div
+            className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {isLoadingDetail ? (
+              <div className="flex items-center justify-center py-20">
+                <div className="text-center">
+                  <div className="w-12 h-12 border-4 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-gray-600">Loading blog details...</p>
+                </div>
+              </div>
+            ) : blogDetail?.data ? (
+              <div>
+                {/* Modal Header */}
+                <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
+                  <h2 className="text-2xl font-serif text-gray-900">
+                    {blogDetail.data.title}
+                  </h2>
+                  <button
+                    onClick={handleCloseModal}
+                    className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-gray-100 rounded-full"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+
+                {/* Modal Content */}
+                <div className="p-6">
+                  {/* Blog Image */}
+                  {blogDetail.data.images?.[0] && (
+                    <div className="mb-6 rounded-lg overflow-hidden">
+                      <img
+                        src={blogDetail.data.images[0]}
+                        alt={blogDetail.data.title}
+                        className="w-full h-auto object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {/* Blog Meta */}
+                  <div className="flex items-center gap-6 text-sm text-gray-600 mb-6 pb-6 border-b border-gray-200">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      {formatDate(blogDetail.data.createdAt)}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      {calculateReadTime(blogDetail.data.content)}
+                    </div>
+                    {blogDetail.data.category?.name && (
+                      <span className="bg-rose-100 text-rose-600 px-3 py-1 rounded-full text-xs font-semibold">
+                        {blogDetail.data.category.name}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Blog Content */}
+                  <div className="prose prose-lg max-w-none">
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      {blogDetail.data.content}
+                    </p>
+                  </div>
+
+                  {/* Tags */}
+                  {blogDetail.data.tags && blogDetail.data.tags.length > 0 && (
+                    <div className="mt-8 pt-6 border-t border-gray-200">
+                      <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                        Tags:
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {blogDetail.data.tags.map((tag, index) => (
+                          <span
+                            key={index}
+                            className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center py-20">
+                <div className="text-center">
+                  <p className="text-red-600 mb-2">
+                    Failed to load blog details
+                  </p>
+                  <button
+                    onClick={handleCloseModal}
+                    className="text-rose-600 hover:text-rose-700 underline"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

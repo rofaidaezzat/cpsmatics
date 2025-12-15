@@ -1,29 +1,14 @@
 import { CreditCard, Lock, Truck, CheckCircle2, Package } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "../store/store";
 
 export function CheckoutPage() {
+  const navigate = useNavigate();
   const [shippingMethod, setShippingMethod] = useState("standard");
   const [paymentMethod, setPaymentMethod] = useState("card");
-
-  const cartItems = [
-    {
-      id: 1,
-      image:
-        "https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsaXBzdGljayUyMGNvc21ldGljc3xlbnwxfHx8fDE3NjQ1NzQ2Mzh8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      name: "Luxury Matte Lipstick Collection",
-      price: 28.99,
-      quantity: 2,
-    },
-    {
-      id: 2,
-      image:
-        "https://images.unsplash.com/photo-1521223344201-d169129f7b7d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmYWNlJTIwY3JlYW0lMjBza2luY2FyZXxlbnwxfHx8fDE3NjQ1NzI0MzN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      name: "Hydrating Face Cream",
-      price: 45.0,
-      quantity: 1,
-    },
-  ];
+  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -395,32 +380,36 @@ export function CheckoutPage() {
               </h2>
 
               <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
-                {cartItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex gap-4 p-3 rounded-lg hover:bg-rose-50 transition-colors duration-200"
-                  >
-                    <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border border-gray-200">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
-                      />
+                {cartItems.length === 0 ? (
+                  <p className="text-gray-500 text-center py-4">Your cart is empty</p>
+                ) : (
+                  cartItems.map((item) => (
+                    <div
+                      key={item._id}
+                      className="flex gap-4 p-3 rounded-lg hover:bg-rose-50 transition-colors duration-200"
+                    >
+                      <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border border-gray-200">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-gray-600">
+                          Qty:{" "}
+                          <span className="font-semibold">{item.quantity}</span>
+                        </p>
+                      </div>
+                      <span className="text-sm font-bold text-rose-600 flex-shrink-0">
+                        ${(item.price * item.quantity).toFixed(2)}
+                      </span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        Qty:{" "}
-                        <span className="font-semibold">{item.quantity}</span>
-                      </p>
-                    </div>
-                    <span className="text-sm font-bold text-rose-600 flex-shrink-0">
-                      ${(item.price * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
 
               <div className="border-t border-gray-200 pt-4 space-y-3 mb-6">

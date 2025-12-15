@@ -1,173 +1,93 @@
 import { Grid, List, ChevronDown, Filter, X } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../config/axios.config";
 import { ProductCard } from "../components/Shop/ProductCard";
+
+interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  image?: string;
+}
+
+interface Product {
+  _id: string;
+  category: {
+    _id: string;
+    name: string;
+  };
+  name: string;
+  slug: string;
+  shortDescription: string;
+  stock: number;
+  images: string[];
+  tags: string[];
+  salesCount: number;
+  inStock: boolean;
+  discountPercentage: number;
+  id: string;
+}
+
+interface CategoriesResponse {
+  numberOfPages: number;
+  data: {
+    categories: Category[];
+  };
+}
+
+interface ProductsResponse {
+  status: string;
+  code: number;
+  results: number;
+  pagination: {
+    currentPage: number;
+    limit: number;
+    numberOfPages: number;
+  };
+  data: {
+    products: Product[];
+  };
+}
 
 export function ShopPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("default");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  const products = [
-    {
-      id: 1,
-      image:
-        "https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsaXBzdGljayUyMGNvc21ldGljc3xlbnwxfHx8fDE3NjQ1NzQ2Mzh8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Ascorbic Acid 8% + Alpha Arbutin 2% 30ml",
-      price: 200,
-      rating: 4,
-    },
-    {
-      id: 2,
-      image:
-        "https://images.unsplash.com/photo-1556228720-195a672e8a03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3NtZXRpY3MlMjBqYXJ8ZW58MXx8fHwxNzY0NTcyNDMzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Cell Revitalise Night Moisturiser 60ml",
-      price: 59,
-      originalPrice: 65,
-      rating: 5,
-    },
-    {
-      id: 3,
-      image:
-        "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjcmVhbSUyMGphciUyMGNvc21ldGljc3xlbnwxfHx8fDE3NjQ1MDE1Mzl8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Ceo Afterglow Brightening Vitamin C Cream",
-      price: 199,
-      rating: 5,
-    },
-    {
-      id: 4,
-      image:
-        "https://images.unsplash.com/photo-1571875257727-256c39da42af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYWtldXAlMjBwcm9kdWN0JTIwYm94fGVufDF8fHx8MTc2NDUwOTcyMXww&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Charlotte Tilbury Magic Skin Duo",
-      price: 69,
-      originalPrice: 71,
-      rating: 5,
-      sale: true,
-      salePercent: "-3%",
-      countdown: {
-        days: 799,
-        hours: 15,
-        minutes: 23,
-        seconds: 39,
+  // Fetch categories
+  const { data: categoriesData, isLoading: categoriesLoading } =
+    useQuery<CategoriesResponse>({
+      queryKey: ["categories"],
+      queryFn: async () => {
+        const response = await axiosInstance.get("/api/v1/categories");
+        return response.data;
       },
-    },
-    {
-      id: 5,
-      image:
-        "https://images.unsplash.com/photo-1612817288484-6f916006741a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2luY2FyZSUyMGJvdHRsZXxlbnwxfHx8fDE3NjQ1MTQyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Clarins Bright Plus Advanced Brightening Dark Spot",
-      price: 145,
-      rating: 4,
-    },
-    {
-      id: 6,
-      image:
-        "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3NtZXRpY3MlMjBwcm9kdWN0fGVufDF8fHx8MTc2NDQ3MzYyOXww&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Clinique Dramatically Different Moisturizing Lotion",
-      price: 89,
-      rating: 5,
-    },
-    {
-      id: 7,
-      image:
-        "https://images.unsplash.com/photo-1617897903246-719242758050?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2luY2FyZSUyMHR1YmV8ZW58MXx8fHwxNzY0NTc2OTIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Dermalogica Daily Microfoliant Exfoliator",
-      price: 125,
-      rating: 4,
-    },
-    {
-      id: 8,
-      image:
-        "https://images.unsplash.com/photo-1570194065650-d99fb4b8f7b7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3NtZXRpY3MlMjBib3R0bGV8ZW58MXx8fHwxNzY0NTg3NzI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Drunk Elephant C-Firma Fresh Day Serum",
-      price: 178,
-      rating: 5,
-    },
-    {
-      id: 9,
-      image:
-        "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2luY2FyZSUyMHNldHxlbnwxfHx8fDE3NjQ1ODc3Mjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Elizabeth Arden Ceramide Capsules Daily Youth",
-      price: 98,
-      rating: 5,
-    },
-    {
-      id: 10,
-      image:
-        "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmYWNlJTIwY3JlYW18ZW58MXx8fHwxNzY0NTg3NzI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Estee Lauder Advanced Night Repair Serum",
-      price: 215,
-      rating: 5,
-    },
-    {
-      id: 11,
-      image:
-        "https://images.unsplash.com/photo-1556228852-80a6e5e6c78f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWF1dHklMjBwcm9kdWN0fGVufDF8fHx8MTc2NDU4NzcyOHww&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Fresh Rose Deep Hydration Face Cream",
-      price: 156,
-      rating: 4,
-    },
-    {
-      id: 12,
-      image:
-        "https://images.unsplash.com/photo-1571875257727-256c39da42af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxtYWtldXAlMjBwcm9kdWN0JTIwYm94fGVufDF8fHx8MTc2NDUwOTcyMXww&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Glow Recipe Watermelon Glow Niacinamide Dew Drops",
-      price: 134,
-      rating: 5,
-    },
-    {
-      id: 13,
-      image:
-        "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxjcmVhbSUyMGphciUyMGNvc21ldGljc3xlbnwxfHx8fDE3NjQ1MDE1Mzl8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Kiehl's Ultra Facial Cream",
-      price: 112,
-      rating: 5,
-      sale: true,
-      salePercent: "-17%",
-    },
-    {
-      id: 14,
-      image:
-        "https://images.unsplash.com/photo-1612817288484-6f916006741a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxza2luY2FyZSUyMGJvdHRsZXxlbnwxfHx8fDE3NjQ1MTQyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "La Mer The Moisturizing Soft Cream",
-      price: 445,
-      rating: 5,
-    },
-    {
-      id: 15,
-      image:
-        "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxjb3NtZXRpY3MlMjBwcm9kdWN0fGVufDF8fHx8MTc2NDQ3MzYyOXww&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Lancome Absolue Premium Bx Replenishing Cream",
-      price: 389,
-      rating: 4,
-    },
-    {
-      id: 16,
-      image:
-        "https://images.unsplash.com/photo-1617897903246-719242758050?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxza2luY2FyZSUyMHR1YmV8ZW58MXx8fHwxNzY0NTc2OTIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      name: "Neutrogena Hydro Boost Water Gel",
-      price: 45,
-      rating: 5,
-    },
-  ];
+    });
 
-  const categories = [
-    { name: "Our Store", count: 24 },
-    { name: "Concealer", count: 13 },
-    { name: "Cosmeceutical", count: 10 },
-    { name: "Creams", count: 15 },
-    { name: "Foundation", count: 14 },
-    { name: "Moisturiser", count: 15 },
-    { name: "Serum", count: 16 },
-  ];
+  // Fetch products with filtering
+  const {
+    data: productsData,
+    isLoading: productsLoading,
+    isError: productsError,
+  } = useQuery<ProductsResponse>({
+    queryKey: ["products", selectedCategory, sortBy],
+    queryFn: async () => {
+      const params: Record<string, string> = {};
+      if (selectedCategory) {
+        params.category = selectedCategory;
+      }
+      if (sortBy !== "default") {
+        params.sort = sortBy;
+      }
+      const response = await axiosInstance.get("/api/v1/products", { params });
+      return response.data;
+    },
+  });
 
-  const brands = [
-    { name: "Creative", count: 3 },
-    { name: "Design", count: 3 },
-    { name: "Gallery", count: 3 },
-    { name: "Golden", count: 3 },
-    { name: "Highlight", count: 3 },
-    { name: "Modern", count: 3 },
-  ];
+  const categories = categoriesData?.data?.categories || [];
+  const products = productsData?.data?.products || [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -175,8 +95,12 @@ export function ShopPage() {
       <div className="bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-100">
         <div className="container mx-auto px-4 py-6 md:py-10">
           <div className="text-center animate-fade-in">
-            <p className="text-xs md:text-sm text-rose-600 mb-2 font-medium tracking-wide">Home / Shop</p>
-            <h1 className="text-3xl md:text-5xl font-serif text-gray-900">Shop</h1>
+            <p className="text-xs md:text-sm text-rose-600 mb-2 font-medium tracking-wide">
+              Home / Shop
+            </p>
+            <h1 className="text-3xl md:text-5xl font-serif text-gray-900">
+              Shop
+            </h1>
           </div>
         </div>
       </div>
@@ -224,44 +148,52 @@ export function ShopPage() {
               {/* Shop By Categories */}
               <div className="mb-6 md:mb-8">
                 <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-rose-600">
-                  <h3 className="text-base md:text-lg font-semibold text-gray-900">Shop By Categories</h3>
+                  <h3 className="text-base md:text-lg font-semibold text-gray-900">
+                    Shop By Categories
+                  </h3>
                   <button className="hidden lg:block hover:text-rose-600 transition-colors">
                     <span className="text-xl">−</span>
                   </button>
                 </div>
                 <div className="space-y-2">
-                  {categories.map((category, index) => (
-                    <div
-                      key={category.name}
-                      className="flex items-center justify-between text-sm py-2 px-2 rounded-md cursor-pointer hover:bg-rose-50 hover:text-rose-600 transition-all duration-200 group"
-                      style={{ animationDelay: `${index * 50}ms` }}
-                    >
-                      <span className="group-hover:translate-x-1 transition-transform duration-200">{category.name}</span>
-                      <span className="text-gray-400 group-hover:text-rose-500">({category.count})</span>
+                  {/* All Products Option */}
+                  <div
+                    onClick={() => setSelectedCategory(null)}
+                    className={`flex items-center justify-between text-sm py-2 px-2 rounded-md cursor-pointer transition-all duration-200 group ${
+                      selectedCategory === null
+                        ? "bg-rose-100 text-rose-600 font-semibold"
+                        : "hover:bg-rose-50 hover:text-rose-600"
+                    }`}
+                  >
+                    <span className="group-hover:translate-x-1 transition-transform duration-200">
+                      All Products
+                    </span>
+                    <span className="text-gray-400 group-hover:text-rose-500">
+                      ({productsData?.results || 0})
+                    </span>
+                  </div>
+                  {categoriesLoading ? (
+                    <div className="text-sm text-gray-500 py-2 px-2">
+                      Loading categories...
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Brands */}
-              <div className="mb-6 md:mb-8">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-rose-600">
-                  <h3 className="text-base md:text-lg font-semibold text-gray-900">Brands</h3>
-                  <button className="hidden lg:block hover:text-rose-600 transition-colors">
-                    <span className="text-xl">−</span>
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {brands.map((brand, index) => (
-                    <div
-                      key={brand.name}
-                      className="flex items-center justify-between text-sm py-2 px-2 rounded-md cursor-pointer hover:bg-rose-50 hover:text-rose-600 transition-all duration-200 group"
-                      style={{ animationDelay: `${index * 50}ms` }}
-                    >
-                      <span className="group-hover:translate-x-1 transition-transform duration-200">{brand.name}</span>
-                      <span className="text-gray-400 group-hover:text-rose-500">({brand.count})</span>
-                    </div>
-                  ))}
+                  ) : (
+                    categories.map((category, index) => (
+                      <div
+                        key={category._id}
+                        onClick={() => setSelectedCategory(category._id)}
+                        className={`flex items-center justify-between text-sm py-2 px-2 rounded-md cursor-pointer transition-all duration-200 group ${
+                          selectedCategory === category._id
+                            ? "bg-rose-100 text-rose-600 font-semibold"
+                            : "hover:bg-rose-50 hover:text-rose-600"
+                        }`}
+                        style={{ animationDelay: `${index * 50}ms` }}
+                      >
+                        <span className="group-hover:translate-x-1 transition-transform duration-200">
+                          {category.name}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </div>
@@ -269,10 +201,71 @@ export function ShopPage() {
 
           {/* Main Content */}
           <div className="flex-1 w-full lg:w-auto">
+            {/* Categories Section for Mobile/Tablet */}
+            <div className="lg:hidden mb-6">
+              <div className="bg-white rounded-lg shadow-sm border border-rose-100 p-4">
+                <h3 className="text-base font-semibold text-gray-900 mb-4 pb-3 border-b-2 border-rose-600">
+                  Shop By Categories
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {/* All Products Option */}
+                  <button
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      setIsSidebarOpen(false);
+                    }}
+                    className={`px-4 py-2 text-sm rounded-md transition-all duration-200 ${
+                      selectedCategory === null
+                        ? "bg-rose-600 text-white font-semibold"
+                        : "bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600"
+                    }`}
+                  >
+                    All Products
+                  </button>
+                  {categoriesLoading ? (
+                    <div className="text-sm text-gray-500 py-2 px-4">
+                      Loading...
+                    </div>
+                  ) : (
+                    categories.map((category) => (
+                      <button
+                        key={category._id}
+                        onClick={() => {
+                          setSelectedCategory(category._id);
+                          setIsSidebarOpen(false);
+                        }}
+                        className={`px-4 py-2 text-sm rounded-md transition-all duration-200 ${
+                          selectedCategory === category._id
+                            ? "bg-rose-600 text-white font-semibold"
+                            : "bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600"
+                        }`}
+                      >
+                        {category.name}
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 md:mb-8 pb-4 border-b border-rose-100">
               <p className="text-xs sm:text-sm text-gray-600 font-medium">
-                Showing <span className="text-rose-600 font-semibold">1–16</span> of <span className="text-rose-600 font-semibold">24</span> results
+                {productsLoading ? (
+                  "Loading products..."
+                ) : (
+                  <>
+                    Showing{" "}
+                    <span className="text-rose-600 font-semibold">
+                      {products.length > 0 ? 1 : 0}–{products.length}
+                    </span>{" "}
+                    of{" "}
+                    <span className="text-rose-600 font-semibold">
+                      {productsData?.results || 0}
+                    </span>{" "}
+                    results
+                  </>
+                )}
               </p>
               <div className="flex items-center gap-2 sm:gap-4">
                 {/* View Toggle */}
@@ -312,8 +305,12 @@ export function ShopPage() {
                     <option value="popularity">Sort by popularity</option>
                     <option value="rating">Sort by average rating</option>
                     <option value="latest">Sort by latest</option>
-                    <option value="price-low">Sort by price: low to high</option>
-                    <option value="price-high">Sort by price: high to low</option>
+                    <option value="price-low">
+                      Sort by price: low to high
+                    </option>
+                    <option value="price-high">
+                      Sort by price: high to low
+                    </option>
                   </select>
                   <ChevronDown className="w-4 h-4 absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none text-rose-600" />
                 </div>
@@ -321,23 +318,68 @@ export function ShopPage() {
             </div>
 
             {/* Products Grid */}
-            <div
-              className={`grid gap-4 sm:gap-6 ${
-                viewMode === "grid"
-                  ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                  : "grid-cols-1"
-              }`}
-            >
-              {products.map((product, index) => (
-                <div
-                  key={product.id}
-                  className="animate-fade-in-up"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <ProductCard {...product} />
+            {productsLoading ? (
+              <div className="flex items-center justify-center py-20">
+                <div className="text-center">
+                  <div className="w-12 h-12 border-4 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-gray-600">Loading products...</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : productsError ? (
+              <div className="flex items-center justify-center py-20">
+                <div className="text-center">
+                  <p className="text-red-600 mb-2">Failed to load products</p>
+                  <p className="text-gray-500 text-sm">
+                    Please try again later
+                  </p>
+                </div>
+              </div>
+            ) : products.length === 0 ? (
+              <div className="flex items-center justify-center py-20">
+                <div className="text-center">
+                  <p className="text-gray-600 mb-2">No products found</p>
+                  <p className="text-gray-500 text-sm">
+                    Try selecting a different category
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`grid gap-4 sm:gap-6 ${
+                  viewMode === "grid"
+                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                    : "grid-cols-1"
+                }`}
+              >
+                {products.map((product, index) => {
+                  // Transform API product to ProductCard format
+                  const productCardData = {
+                    id: product._id,
+                    image: product.images?.[0] || "",
+                    name: product.name,
+                    price: 0, // Price not in API response, using 0 as placeholder
+                    rating: 4, // Rating not in API response, using default
+                    sale: product.discountPercentage > 0,
+                    salePercent:
+                      product.discountPercentage > 0
+                        ? `-${product.discountPercentage}%`
+                        : undefined,
+                    category: product.category,
+                    slug: product.slug,
+                    discountPercentage: product.discountPercentage,
+                  };
+                  return (
+                    <div
+                      key={product._id}
+                      className="animate-fade-in-up"
+                      style={{ animationDelay: `${index * 50}ms` }}
+                    >
+                      <ProductCard {...productCardData} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,74 +1,55 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Heart, Eye, BarChart } from "lucide-react";
-import img1 from "../../assets/65330366e9d2ee118d7acd6a933e0293.jpg";
-import img2 from "../../assets/14f7f9257bae0c720cedb764146f9cff.jpg";
+import { useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../../config/axios.config";
 
 interface Product {
-  id: number;
+  _id: string;
   name: string;
-  image: string;
-  price: number;
-  originalPrice?: number;
-  discount?: number;
-  rating: number;
-  endTime?: Date;
+  images?: string[];
+  price?: number;
+  discountPercentage?: number;
+  rating?: number;
+}
+
+interface ProductsResponse {
+  status: string;
+  code: number;
+  results: number;
+  data: {
+    products: Product[];
+  };
 }
 
 const ProductShowcase = () => {
-  const [, setCurrentIndex] = useState(0);
-  const [hoveredProduct, setHoveredProduct] = useState<number | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const products: Product[] = [
-    {
-      id: 1,
-      name: "Laneige Lip Sleeping Mask Nuit Pure 20g",
-      image: img1,
-      price: 249,
-      originalPrice: 299,
-      discount: 17,
-      rating: 5,
-      endTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
+  const { data: productsData, isLoading } = useQuery<ProductsResponse>({
+    queryKey: ["products-showcase"],
+    queryFn: async () => {
+      const response = await axiosInstance.get("/api/v1/products");
+      return response.data;
     },
-    {
-      id: 2,
-      name: "Ascorbic Acid 8% + Alpha Arbutin 2% 30ml",
-      image: img2,
-      price: 200,
-      rating: 4,
-    },
-    {
-      id: 3,
-      name: "Ceo Afterglow Brightening Vitamin C Cream",
-      image: img1,
-      price: 199,
-      rating: 5,
-    },
-    {
-      id: 4,
-      name: "Granactive Retinoid 2% In Squalane 30ml",
-      image: img2,
-      price: 199,
-      originalPrice: 249,
-      discount: 12,
-      rating: 4,
-    },
-    {
-      id: 5,
-      name: "Charlotte Tilbury Magic Skin Duo",
-      image: img1,
-      price: 69,
-      originalPrice: 71,
-      discount: 31,
-      rating: 5,
-    },
-  ];
+  });
+
+  const products = productsData?.data?.products || [];
 
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? products.length - 1 : prev - 1));
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({
+        left: -400,
+        behavior: "smooth",
+      });
+    }
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev === products.length - 1 ? 0 : prev + 1));
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({
+        left: 400,
+        behavior: "smooth",
+      });
+    }
   };
 
   const renderStars = (rating: number) => {
@@ -145,104 +126,77 @@ const ProductShowcase = () => {
           {/* Left Arrow */}
           <button
             onClick={handlePrev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-gray-50 transition-all"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-rose-50 transition-all"
             aria-label="Previous products"
           >
-            <ChevronLeft className="w-6 h-6 text-gray-800" />
+            <ChevronLeft className="w-6 h-6 text-rose-600" />
           </button>
 
           {/* Right Arrow */}
           <button
             onClick={handleNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-gray-50 transition-all"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-rose-50 transition-all"
             aria-label="Next products"
           >
-            <ChevronRight className="w-6 h-6 text-gray-800" />
+            <ChevronRight className="w-6 h-6 text-rose-600" />
           </button>
 
           {/* Products Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {products.map((product) => (
-              <div
-                key={product.id}
-                className="group relative bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-shadow duration-300"
-                onMouseEnter={() => setHoveredProduct(product.id)}
-                onMouseLeave={() => setHoveredProduct(null)}
-              >
-                {/* Discount Badge */}
-                {product.discount && (
-                  <div className="absolute top-3 left-3 bg-black text-white text-xs font-bold px-2 py-1 z-10">
-                    -{product.discount}%
+          {isLoading ? (
+            <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide">
+              {[...Array(5)].map((_, i) => (
+                <div
+                  key={i}
+                  className="flex-shrink-0 w-64 group relative bg-white border border-gray-200 rounded-sm overflow-hidden"
+                >
+                  <div className="aspect-square bg-gray-200 animate-pulse"></div>
+                  <div className="p-4 space-y-2">
+                    <div className="h-4 bg-gray-200 animate-pulse rounded"></div>
+                    <div className="h-4 bg-gray-200 animate-pulse rounded w-3/4"></div>
                   </div>
-                )}
-
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              ref={scrollContainerRef}
+              className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide scroll-smooth"
+            >
+              {products.map((product) => (
+                <div
+                  key={product._id}
+                  className="flex-shrink-0 w-64 group relative bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-shadow duration-300"
+                >
                 {/* Product Image */}
-                <div className="relative aspect-square bg-gray-100 overflow-hidden">
+                <div className="relative aspect-square bg-gradient-to-br from-rose-50 to-pink-50 overflow-hidden">
                   <img
-                    src={product.image}
+                    src={product.images?.[0] || ""}
                     alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-
-                  {/* Action Icons - Top Right */}
-                  <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <button className="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 shadow-md">
-                      <Heart className="w-4 h-4 text-gray-700" />
-                    </button>
-                    <button className="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 shadow-md">
-                      <BarChart className="w-4 h-4 text-gray-700" />
-                    </button>
-                    <button className="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 shadow-md">
-                      <Eye className="w-4 h-4 text-gray-700" />
-                    </button>
-                  </div>
-
-                  {/* Add to Cart Button - Appears on Hover */}
-                  <div
-                    className={`absolute bottom-0 left-0 right-0 transition-all duration-300 ${
-                      hoveredProduct === product.id
-                        ? "translate-y-0 opacity-100"
-                        : "translate-y-full opacity-0"
-                    }`}
-                  >
-                    <button className="w-full bg-white text-white py-3 font-medium hover:bg-black transition-colors border-t border-gray-200">
-                      Add To Cart
-                    </button>
-                  </div>
                 </div>
 
                 {/* Product Info */}
                 <div className="p-4">
-                  {/* Countdown Timer */}
-                  {product.endTime && (
-                    <div className="mb-2">
-                      <CountdownTimer endTime={product.endTime} />
-                    </div>
-                  )}
-
-                  {/* Product Name */}
-                  <h3 className="text-sm font-medium text-gray-800 mb-2 line-clamp-2 min-h-[40px]">
+                  {/* Title with Price */}
+                  <h3 className="text-sm font-medium text-gray-800 mb-3 line-clamp-2 group-hover:text-rose-600 transition-colors">
                     {product.name}
-                  </h3>
-
-                  {/* Rating */}
-                  <div className="mb-2">{renderStars(product.rating)}</div>
-
-                  {/* Price */}
-                  <div className="flex items-center gap-2">
-                    {product.originalPrice && (
-                      <span className="text-gray-400 line-through text-sm">
-                        ${product.originalPrice}
+                    {product.price && product.price > 0 && (
+                      <span className="block text-lg font-bold text-rose-600 mt-1">
+                        ${product.price}
                       </span>
                     )}
-                    <span className="text-lg font-bold text-gray-900">
-                      ${product.price}
-                    </span>
-                  </div>
+                  </h3>
+
+                  {/* Add to Cart Button */}
+                  <button className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-3 font-medium hover:from-rose-700 hover:to-pink-700 transition-colors rounded">
+                    Add To Cart
+                  </button>
                 </div>
               </div>
             ))}
           </div>
+          )}
         </div>
       </div>
     </section>

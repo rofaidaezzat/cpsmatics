@@ -1,6 +1,11 @@
 import { Heart, BarChart2, Eye } from "lucide-react";
+import { useDispatch } from "react-redux";
+import { addToCart } from "../../store/cartSlice";
+import type { CartItem } from "../../store/cartSlice";
+import toast from "react-hot-toast";
 
 interface ProductCardProps {
+  id: string;
   image: string;
   name: string;
   price: number | string;
@@ -14,9 +19,16 @@ interface ProductCardProps {
     minutes: number;
     seconds: number;
   };
+  category?: {
+    _id: string;
+    name: string;
+  };
+  slug?: string;
+  discountPercentage?: number;
 }
 
 export function ProductCard({
+  id,
   image,
   name,
   price,
@@ -25,7 +37,27 @@ export function ProductCard({
   sale,
   salePercent,
   countdown,
+  category,
+  slug,
+  discountPercentage,
 }: ProductCardProps) {
+  const dispatch = useDispatch();
+
+  const handleAddToCart = () => {
+    const priceNumber = typeof price === "string" ? parseFloat(price) || 0 : price;
+    const cartItem: CartItem = {
+      _id: id,
+      name,
+      image,
+      price: priceNumber,
+      quantity: 1,
+      category,
+      slug,
+      discountPercentage,
+    };
+    dispatch(addToCart(cartItem));
+    toast.success(`${name} added to cart!`);
+  };
   return (
     <div className="group relative bg-white overflow-hidden transition-all duration-300 border border-gray-100 hover:border-rose-200 hover:shadow-xl rounded-lg transform hover:-translate-y-1">
       {/* Product Image */}
@@ -102,7 +134,10 @@ export function ProductCard({
         </div>
 
         {/* Add To Cart Button */}
-        <button className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-3 px-4 text-sm font-semibold hover:from-rose-700 hover:to-pink-700 transition-all duration-300 rounded-md shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95">
+        <button
+          onClick={handleAddToCart}
+          className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-3 px-4 text-sm font-semibold hover:from-rose-700 hover:to-pink-700 transition-all duration-300 rounded-md shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
+        >
           Add To Cart
         </button>
       </div>

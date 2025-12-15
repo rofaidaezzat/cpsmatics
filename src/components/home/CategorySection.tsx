@@ -1,39 +1,50 @@
-import img1 from "../../assets/65330366e9d2ee118d7acd6a933e0293.jpg";
-import img2 from "../../assets/14f7f9257bae0c720cedb764146f9cff.jpg";
+import { useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../../config/axios.config";
+
+interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  image?: string;
+}
+
+interface CategoriesResponse {
+  numberOfPages: number;
+  data: {
+    categories: Category[];
+  };
+}
 
 const CategorySection = () => {
-  const categories = [
-    {
-      id: 1,
-      name: 'Foundation',
-      image: img1,
+  const { data: categoriesData, isLoading } = useQuery<CategoriesResponse>({
+    queryKey: ["categories"],
+    queryFn: async () => {
+      const response = await axiosInstance.get("/api/v1/categories");
+      return response.data;
     },
-    {
-      id: 2,
-      name: 'Creams',
-      image: img2,
-    },
-    {
-      id: 3,
-      name: 'Cosmeceutical',
-      image: img1,
-    },
-    {
-      id: 4,
-      name: 'Exfoliating',
-      image: img2,
-    },
-    {
-      id: 5,
-      name: 'Emollients',
-      image: img1,
-    },
-    {
-      id: 6,
-      name: 'Retinoids',
-      image: img2,
-    },
-  ];
+  });
+
+  const categories = categoriesData?.data?.categories || [];
+
+  if (isLoading) {
+    return (
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="flex justify-center items-center gap-8 flex-wrap">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col items-center gap-3"
+              >
+                <div className="w-32 h-32 rounded-full bg-gray-200 animate-pulse"></div>
+                <div className="h-4 w-20 bg-gray-200 animate-pulse rounded"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-16 bg-white">
@@ -41,20 +52,28 @@ const CategorySection = () => {
         <div className="flex justify-center items-center gap-8 flex-wrap">
           {categories.map((category) => (
             <div
-              key={category.id}
+              key={category._id}
               className="flex flex-col items-center gap-3 cursor-pointer group"
             >
               {/* Circular Image Container */}
-              <div className="w-32 h-32 rounded-full overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                />
+              <div className="w-32 h-32 rounded-full overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 border-2 border-transparent group-hover:border-rose-200">
+                {category.image ? (
+                  <img
+                    src={category.image}
+                    alt={category.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-rose-50 to-pink-50 flex items-center justify-center">
+                    <span className="text-rose-400 text-2xl font-bold">
+                      {category.name.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                )}
               </div>
               
               {/* Category Name */}
-              <p className="text-sm font-medium text-gray-800 text-center">
+              <p className="text-sm font-medium text-gray-800 text-center group-hover:text-rose-600 transition-colors">
                 {category.name}
               </p>
             </div>

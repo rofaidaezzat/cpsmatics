@@ -1,18 +1,8 @@
-import {
-  ShoppingCart,
-  Search,
-  User,
-  Heart,
-  Menu,
-  ChevronDown,
-  X,
-} from "lucide-react";
-import { useState, useEffect, useRef } from "react";
-
-import { CategoriesModal } from "./Category/CategoriesModal";
-
-import ShopMegaMenu from "./Shop/ShopMegaMenu";
+import { ShoppingCart, Search, Menu, X } from "lucide-react";
+import { useState, useRef } from "react";
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import type { RootState } from "../store/store";
 
 interface HeaderProps {
   onNavigate: (page: string) => void;
@@ -22,60 +12,23 @@ interface HeaderProps {
 function Navbar({ onNavigate, currentPage }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isShopMenuOpen, setIsShopMenuOpen] = useState(false);
-  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const cartItems = useSelector((state: RootState) => state.cart.items);
+  const cartItemsCount = cartItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
   const shopMenuRef = useRef<HTMLDivElement>(null);
-  const categoryMenuRef = useRef<HTMLDivElement>(null);
-
-  // Close menus when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        shopMenuRef.current &&
-        !shopMenuRef.current.contains(event.target as Node)
-      ) {
-        setIsShopMenuOpen(false);
-      }
-      if (
-        categoryMenuRef.current &&
-        !categoryMenuRef.current.contains(event.target as Node)
-      ) {
-        setIsCategoryMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  // Close mobile menu on ESC key
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isMenuOpen) {
-        setIsMenuOpen(false);
-        setIsShopMenuOpen(false);
-        setIsCategoryMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isMenuOpen]);
 
   // Close other menus when opening a new one
   const handleShopClick = () => {
     setIsShopMenuOpen(!isShopMenuOpen);
-    setIsCategoryMenuOpen(false);
   };
 
-  const handleCategoryClick = () => {
-    setIsCategoryMenuOpen(!isCategoryMenuOpen);
-    setIsShopMenuOpen(false);
-  };
+  // const handleCategoryClick = () => {
+  //   setIsCategoryMenuOpen(!isCategoryMenuOpen);
+  //   setIsShopMenuOpen(false);
+  // };
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
@@ -112,21 +65,19 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
                   }`}
                 >
                   Shop
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      isShopMenuOpen ? "rotate-180" : ""
-                    }`}
-                  />
                 </button>
-                <ShopMegaMenu
-                  isOpen={isShopMenuOpen}
-                  onNavigate={onNavigate}
-                  onClose={() => setIsShopMenuOpen(false)}
-                />
               </div>
             </Link>
+            <div>
+              <Link
+                to={"blog"}
+                className="hover:text-rose-600 transition-colors"
+              >
+                Blog
+              </Link>
+            </div>
 
-            <div ref={categoryMenuRef} className="relative">
+            {/* <div ref={categoryMenuRef} className="relative">
               <button
                 onClick={handleCategoryClick}
                 className={`hover:text-rose-600 transition-colors flex items-center gap-1 ${
@@ -147,7 +98,7 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
                 onClose={() => setIsCategoryMenuOpen(false)}
                 onNavigate={onNavigate}
               />
-            </div>
+            </div> */}
             <div>
               <Link
                 to={"about"}
@@ -174,29 +125,18 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
             >
               <Search className="w-5 h-5" />
             </button>
-            <button
-              onClick={() => onNavigate("account")}
-              className="hover:text-rose-600 transition-colors p-1"
-              aria-label="Account"
-            >
-              <User className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => onNavigate("wishlist")}
-              className="hover:text-rose-600 transition-colors p-1 relative"
-              aria-label="Wishlist"
-            >
-              <Heart className="w-5 h-5" />
-            </button>
+
             <button
               onClick={() => onNavigate("cart")}
               className="hover:text-rose-600 transition-colors p-1 relative"
               aria-label="Cart"
             >
               <ShoppingCart className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-xs rounded-full w-4 h-4 md:w-5 md:h-5 flex items-center justify-center text-[10px] md:text-xs">
-                3
-              </span>
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-xs rounded-full w-4 h-4 md:w-5 md:h-5 flex items-center justify-center text-[10px] md:text-xs">
+                  {cartItemsCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -233,45 +173,24 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
           <nav className="flex-1 overflow-y-auto p-4">
             <div className="flex flex-col space-y-4">
               {/* Shop */}
-              <div className="border-b border-gray-200 pb-4">
-                <div className="flex items-center justify-between">
-                  <Link
-                    to="/shop"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex-1 font-medium hover:text-rose-600 transition-colors py-2"
-                  >
-                    Shop
-                  </Link>
-                  <button
+
+              <div className="flex items-center justify-between">
+                <Link
+                  to="/shop"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex-1 font-medium hover:text-rose-600 transition-colors py-2"
+                >
+                  Shop
+                </Link>
+                {/* <button
                     onClick={handleShopClick}
                     className="p-2 hover:bg-gray-100 rounded transition-colors"
                     aria-label="Toggle shop menu"
-                  >
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
-                        isShopMenuOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                </div>
-                {isShopMenuOpen && (
-                  <div className="mt-2 ml-4">
-                    <ShopMegaMenu
-                      isOpen={isShopMenuOpen}
-                      isMobile={true}
-                      onNavigate={(path) => {
-                        onNavigate(path);
-                        setIsMenuOpen(false);
-                        setIsShopMenuOpen(false);
-                      }}
-                      onClose={() => setIsShopMenuOpen(false)}
-                    />
-                  </div>
-                )}
+                  ></button> */}
               </div>
 
               {/* Categories */}
-              <div className="border-b border-gray-200 pb-4">
+              {/* <div className="border-b border-gray-200 pb-4">
                 <button
                   onClick={handleCategoryClick}
                   className="w-full flex items-center justify-between text-left hover:text-rose-600 transition-colors"
@@ -297,8 +216,15 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
                     />
                   </div>
                 )}
-              </div>
-
+              </div> */}
+              {/* Blog */}
+              <Link
+                to={"blog"}
+                onClick={() => setIsMenuOpen(false)}
+                className="font-medium hover:text-rose-600 transition-colors py-2"
+              >
+                Blog
+              </Link>
               {/* About Us */}
               <Link
                 to={"about"}
@@ -324,26 +250,6 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
             <div className="flex items-center justify-around">
               <button
                 onClick={() => {
-                  onNavigate("account");
-                  setIsMenuOpen(false);
-                }}
-                className="flex flex-col items-center gap-1 hover:text-rose-600 transition-colors"
-              >
-                <User className="w-5 h-5" />
-                <span className="text-xs">Account</span>
-              </button>
-              <button
-                onClick={() => {
-                  onNavigate("wishlist");
-                  setIsMenuOpen(false);
-                }}
-                className="flex flex-col items-center gap-1 hover:text-rose-600 transition-colors"
-              >
-                <Heart className="w-5 h-5" />
-                <span className="text-xs">Wishlist</span>
-              </button>
-              <button
-                onClick={() => {
                   onNavigate("cart");
                   setIsMenuOpen(false);
                 }}
@@ -351,9 +257,11 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
               >
                 <ShoppingCart className="w-5 h-5" />
                 <span className="text-xs">Cart</span>
-                <span className="absolute top-0 right-0 bg-rose-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                  3
-                </span>
+                {cartItemsCount > 0 && (
+                  <span className="absolute top-0 right-0 bg-rose-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                    {cartItemsCount}
+                  </span>
+                )}
               </button>
             </div>
           </div>

@@ -1,70 +1,101 @@
-import news1 from "../../assets/Screenshot 2025-12-01 221000.png";
-import news2 from "../../assets/Screenshot 2025-12-01 221104.png";
-import news3 from "../../assets/Screenshot 2025-12-01 221129.png";
-import news4 from "../../assets/Screenshot 2025-12-01 221149.png";
+import { useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../../config/axios.config";
+import { Link } from "react-router-dom";
+
+interface Blog {
+  _id: string;
+  title: string;
+  slug: string;
+  images: string[];
+  createdAt: string;
+  category: {
+    name: string;
+  };
+}
+
+interface BlogsResponse {
+  status: string;
+  code: number;
+  results: number;
+  data: {
+    blogs: Blog[];
+  };
+}
 
 const OurLatestNews = () => {
-  const items = [
-    {
-      img: news1,
-      date: "February 9, 2024",
-      author: "Editor",
-      title: "How to Write a Blog Post Your Readers Will Love in 5 Steps",
-      link: "#",
+  const { data: blogsData, isLoading } = useQuery<BlogsResponse>({
+    queryKey: ["blogs-latest"],
+    queryFn: async () => {
+      const response = await axiosInstance.get("/api/v1/blogs", {
+        params: { limit: 4, page: 1 },
+      });
+      return response.data;
     },
-    {
-      img: news2,
-      date: "February 7, 2024",
-      author: "Editor",
-      title: "9 Content Marketing Trends and Ideas to Increase Traffic",
-      link: "#",
-    },
-    {
-      img: news3,
-      date: "February 5, 2024",
-      author: "Editor",
-      title: "The Ultimate Guide to Marketing Strategies to Improve Sales",
-      link: "#",
-    },
-    {
-      img: news4,
-      date: "February 3, 2024",
-      author: "Editor",
-      title: "50 Best Sales Questions to Determine Your Customer's Needs",
-      link: "#",
-    },
-  ];
+  });
+
+  const blogs = blogsData?.data?.blogs || [];
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <section className="w-full max-w-7xl mx-auto py-20 px-6">
+        <h2 className="text-3xl md:text-4xl font-serif mb-8 text-center text-rose-900">
+          OUR LATEST NEWS
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex flex-col md:flex-row gap-6">
+              <div className="w-full md:w-1/2 h-64 bg-gray-200 animate-pulse"></div>
+              <div className="flex flex-col justify-center w-full md:w-1/2 space-y-3">
+                <div className="h-4 bg-gray-200 animate-pulse rounded w-1/2"></div>
+                <div className="h-6 bg-gray-200 animate-pulse rounded"></div>
+                <div className="h-4 bg-gray-200 animate-pulse rounded w-1/4"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="w-full max-w-7xl mx-auto py-20 px-6">
-      <h2 className="text-3xl md:text-4xl font-serif mb-8 text-center">
+      <h2 className="text-3xl md:text-4xl font-serif mb-8 text-center text-rose-900">
         OUR LATEST NEWS
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
-        {items.map((item, index) => (
-          <div key={index} className="flex flex-col md:flex-row gap-6 group">
+        {blogs.map((blog) => (
+          <div key={blog._id} className="flex flex-col md:flex-row gap-6 group">
             <img
-              src={item.img}
-              alt={item.title}
-              className="w-full md:w-1/2 h-64 object-cover"
+              src={blog.images?.[0] || ""}
+              alt={blog.title}
+              className="w-full md:w-1/2 h-64 object-cover rounded-lg"
             />
 
             <div className="flex flex-col justify-center w-full md:w-1/2">
               <p className="text-gray-500 text-sm mb-2">
-                {item.date} • by {item.author}
+                {formatDate(blog.createdAt)} • {blog.category.name}
               </p>
 
-              <h3 className="text-2xl font-semibold leading-snug mb-4 group-hover:opacity-80 transition">
-                {item.title}
+              <h3 className="text-2xl font-semibold leading-snug mb-4 group-hover:text-rose-600 transition-colors">
+                {blog.title}
               </h3>
 
-              <a
-                href={item.link}
-                className="text-black text-lg underline underline-offset-4 hover:opacity-60 transition"
+              <Link
+                to={`/blog/${blog.slug}`}
+                className="text-rose-600 text-lg underline underline-offset-4 hover:text-rose-700 transition"
               >
                 Read More
-              </a>
+              </Link>
             </div>
           </div>
         ))}
