@@ -1,11 +1,10 @@
 import { CreditCard, Lock, Truck, CheckCircle2, Package } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 
 export function CheckoutPage() {
-  const navigate = useNavigate();
   const [shippingMethod, setShippingMethod] = useState("standard");
   const [paymentMethod, setPaymentMethod] = useState("card");
   const cartItems = useSelector((state: RootState) => state.cart.items);

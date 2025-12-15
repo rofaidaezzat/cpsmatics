@@ -2,9 +2,6 @@ import {
   ShoppingCart,
   ChevronLeft,
   ChevronRight,
-  Heart,
-  BarChart3,
-  Eye,
 } from "lucide-react";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
