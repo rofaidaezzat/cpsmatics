@@ -27,7 +27,11 @@ const ProductShowcase = () => {
   const { data: productsData, isLoading } = useQuery<ProductsResponse>({
     queryKey: ["products-showcase"],
     queryFn: async () => {
-      const response = await axiosInstance.get("/api/v1/products");
+      const response = await axiosInstance.get("/api/v1/products", {
+        params: {
+          sort: "-createdAt",
+        },
+      });
       return response.data;
     },
   });
@@ -82,7 +86,7 @@ const ProductShowcase = () => {
 
           {/* Products Grid */}
           {isLoading ? (
-            <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide">
+            <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide scroll-smooth">
               {[...Array(5)].map((_, i) => (
                 <div
                   key={i}
@@ -106,35 +110,35 @@ const ProductShowcase = () => {
                   key={product._id}
                   className="flex-shrink-0 w-64 group relative bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-shadow duration-300"
                 >
-                {/* Product Image */}
-                <div className="relative aspect-square bg-gradient-to-br from-rose-50 to-pink-50 overflow-hidden">
-                  <img
-                    src={product.images?.[0] || ""}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
+                  {/* Product Image */}
+                  <div className="relative aspect-square bg-gradient-to-br from-rose-50 to-pink-50 overflow-hidden">
+                    <img
+                      src={product.images?.[0] || ""}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
 
-                {/* Product Info */}
-                <div className="p-4">
-                  {/* Title with Price */}
-                  <h3 className="text-sm font-medium text-gray-800 mb-3 line-clamp-2 group-hover:text-rose-600 transition-colors">
-                    {product.name}
-                    {product.price && product.price > 0 && (
-                      <span className="block text-lg font-bold text-rose-600 mt-1">
-                        ${product.price}
-                      </span>
-                    )}
-                  </h3>
+                  {/* Product Info */}
+                  <div className="p-4">
+                    {/* Title with Price */}
+                    <h3 className="text-sm font-medium text-gray-800 mb-3 line-clamp-2 group-hover:text-rose-600 transition-colors">
+                      {product.name}
+                      {product.price && product.price > 0 && (
+                        <span className="block text-lg font-bold text-rose-600 mt-1">
+                          {product.price} EGP
+                        </span>
+                      )}
+                    </h3>
 
-                  {/* Add to Cart Button */}
-                  <button className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-3 font-medium hover:from-rose-700 hover:to-pink-700 transition-colors rounded">
-                    Add To Cart
-                  </button>
+                    {/* Add to Cart Button */}
+                    <button className="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white py-3 font-medium hover:from-rose-700 hover:to-pink-700 transition-colors rounded">
+                      Add To Cart
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           )}
         </div>
       </div>

@@ -47,8 +47,8 @@ const CategorySection = () => {
   }
 
   return (
-    <section className="py-16 bg-white">
-      <div className="container mx-auto px-4">
+    <section className="py-16 bg-white overflow-x-hidden max-w-full">
+      <div className="container mx-auto px-4 max-w-full">
         <div className="flex justify-center items-center gap-8 flex-wrap">
           {categories.map((category) => (
             <div

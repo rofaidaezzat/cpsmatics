@@ -84,7 +84,7 @@ export function CartPage() {
                             {item.name}
                           </h3>
                           <p className="text-lg font-bold text-rose-600 mt-2 md:hidden">
-                            ${(item.price * item.quantity).toFixed(2)}
+                            {(item.price * item.quantity).toFixed(2)} EGP
                           </p>
                         </div>
                         <button
@@ -121,7 +121,7 @@ export function CartPage() {
                           </button>
                         </div>
                         <span className="text-lg md:text-xl font-bold text-rose-600 hidden md:block">
-                          ${(item.price * item.quantity).toFixed(2)}
+                          {(item.price * item.quantity).toFixed(2)} EGP
                         </span>
                       </div>
                     </div>
@@ -147,7 +147,7 @@ export function CartPage() {
                       {cartItems.length === 1 ? "item" : "items"})
                     </span>
                     <span className="font-semibold">
-                      ${total.toFixed(2)}
+                      {total.toFixed(2)} EGP
                     </span>
                   </div>
                 </div>

@@ -18,7 +18,7 @@ const Layout = () => {
       <div>
         <Navbar onNavigate={handleNavigate} currentPage={currentPage} />
       </div>
-      <div className="flex-1 overflow-auto bg-slate-50">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50 max-w-full">
         <Outlet />
       </div>
       <div>

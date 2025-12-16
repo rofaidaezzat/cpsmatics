@@ -31,7 +31,7 @@ const router = createBrowserRouter(
         <Route path="contact" element={<ContactUsPage />} />
         <Route path="faq" element={<FAQPage />} />
         <Route path="orderconfirmation" element={<OrderConfirmationPage />} />
-        <Route path="productdetail" element={<ProductDetailPage />} />
+        <Route path="product/:id" element={<ProductDetailPage />} />
       </Route>
     </>
   )

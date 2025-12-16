@@ -1,5 +1,6 @@
-import { Heart, BarChart2, Eye } from "lucide-react";
+import { BarChart2, Eye } from "lucide-react";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { addToCart } from "../../store/cartSlice";
 import type { CartItem } from "../../store/cartSlice";
 import toast from "react-hot-toast";
@@ -10,7 +11,8 @@ interface ProductCardProps {
   name: string;
   price: number | string;
   originalPrice?: number;
-  rating: number;
+  salesCount: number;
+  stock: number;
   sale?: boolean;
   salePercent?: string;
   countdown?: {
@@ -33,7 +35,8 @@ export function ProductCard({
   name,
   price,
   originalPrice,
-  rating,
+  salesCount,
+  stock,
   sale,
   salePercent,
   countdown,
@@ -42,6 +45,11 @@ export function ProductCard({
   discountPercentage,
 }: ProductCardProps) {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleViewProduct = () => {
+    navigate(`/product/${id}`);
+  };
 
   const handleAddToCart = () => {
     const priceNumber = typeof price === "string" ? parseFloat(price) || 0 : price;
@@ -75,15 +83,13 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Hover Icons - Top Left */}
-        <div className="absolute top-3 left-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
-          <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all duration-200 shadow-lg transform hover:scale-110">
-            <Heart className="w-4 h-4" />
-          </button>
-          <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all duration-200 shadow-lg transform hover:scale-110">
-            <BarChart2 className="w-4 h-4" />
-          </button>
-          <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all duration-200 shadow-lg transform hover:scale-110">
+        {/* View Icon - Top Left */}
+        <div className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
+          <button 
+            onClick={handleViewProduct}
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all duration-200 shadow-lg transform hover:scale-110"
+            aria-label="View product"
+          >
             <Eye className="w-4 h-4" />
           </button>
         </div>
@@ -107,30 +113,28 @@ export function ProductCard({
           {name}
         </h3>
 
-        {/* Rating */}
-        <div className="flex items-center justify-center gap-1 mb-3">
-          {[...Array(5)].map((_, i) => (
-            <span
-              key={i}
-              className={`text-sm transition-transform duration-200 ${
-                i < rating 
-                  ? "text-yellow-400 group-hover:scale-110" 
-                  : "text-gray-300"
-              }`}
-            >
-              ★
+        {/* Sales Count and Stock */}
+        <div className="flex items-center justify-center gap-4 mb-3 text-xs text-gray-600">
+          <div className="flex items-center gap-1">
+            <BarChart2 className="w-3 h-3 text-rose-500" />
+            <span className="font-medium">{salesCount} مبيعات</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="font-medium">المخزون:</span>
+            <span className={`font-semibold ${stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
+              {stock}
             </span>
-          ))}
+          </div>
         </div>
 
         {/* Price */}
         <div className="flex items-center justify-center gap-2 mb-4">
           {originalPrice && (
             <span className="text-sm text-gray-400 line-through">
-              ${originalPrice}
+              {originalPrice} EGP
             </span>
           )}
-          <span className="text-lg font-bold text-rose-600">${price}</span>
+          <span className="text-lg font-bold text-rose-600">{price} EGP</span>
         </div>
 
         {/* Add To Cart Button */}

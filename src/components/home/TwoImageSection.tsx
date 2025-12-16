@@ -3,8 +3,8 @@ import img2 from "../../assets/67bafc261a12b312b9454bfef82f6849.jpg";
 
 export function TwoImageSection() {
   return (
-    <section className="py-8 px-4 mx-10">
-      <div className="container mx-auto">
+    <section className="py-8 px-4 mx-4 md:mx-8 lg:mx-10 overflow-x-hidden max-w-full">
+      <div className="container mx-auto max-w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left Image - Shield and Shine */}
           <div className="relative overflow-hidden group h-[400px]">

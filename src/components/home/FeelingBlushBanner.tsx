@@ -2,7 +2,7 @@ import bannerImage from "../../assets/d22cfe54abaefd314a1bb3db3f6b8ef2.jpg";
 
 export function FeelingBlushBanner() {
   return (
-    <section className="relative m-14 h-[600px] overflow-hidden">
+    <section className="relative my-8 mx-4 md:my-12 md:mx-8 lg:my-14 lg:mx-14 h-[400px] md:h-[500px] lg:h-[600px] overflow-hidden max-w-full">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img

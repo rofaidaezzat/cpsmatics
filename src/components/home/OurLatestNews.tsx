@@ -46,7 +46,7 @@ const OurLatestNews = () => {
 
   if (isLoading) {
     return (
-      <section className="w-full max-w-7xl mx-auto py-20 px-6">
+      <section className="w-full max-w-7xl py-20 px-6 mx-4 md:mx-8 lg:mx-12 overflow-x-hidden">
         <h2 className="text-3xl md:text-4xl font-serif mb-8 text-center text-rose-900">
           OUR LATEST NEWS
         </h2>
@@ -67,7 +67,7 @@ const OurLatestNews = () => {
   }
 
   return (
-    <section className="w-full max-w-7xl mx-auto py-20 px-6">
+    <section className="w-full max-w-7xl py-20 px-6 mx-4 md:mx-8 lg:mx-12 overflow-x-hidden">
       <h2 className="text-3xl md:text-4xl font-serif mb-8 text-center text-rose-900">
         OUR LATEST NEWS
       </h2>

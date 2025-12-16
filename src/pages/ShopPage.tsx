@@ -20,6 +20,8 @@ interface Product {
   name: string;
   slug: string;
   shortDescription: string;
+  price: number;
+  priceAfterDiscount: number | null;
   stock: number;
   images: string[];
   tags: string[];
@@ -71,6 +73,7 @@ export function ShopPage() {
     data: productsData,
     isLoading: productsLoading,
     isError: productsError,
+    error: productsErrorDetails,
   } = useQuery<ProductsResponse>({
     queryKey: ["products", selectedCategory, sortBy],
     queryFn: async () => {
@@ -82,12 +85,20 @@ export function ShopPage() {
         params.sort = sortBy;
       }
       const response = await axiosInstance.get("/api/v1/products", { params });
+      console.log("Products API Response:", response.data);
       return response.data;
     },
   });
 
   const categories = categoriesData?.data?.categories || [];
   const products = productsData?.data?.products || [];
+  
+  // Debug logging
+  console.log("Products Data:", productsData);
+  console.log("Products Array:", products);
+  console.log("Products Loading:", productsLoading);
+  console.log("Products Error:", productsError);
+  console.log("Products Error Details:", productsErrorDetails);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -329,8 +340,13 @@ export function ShopPage() {
               <div className="flex items-center justify-center py-20">
                 <div className="text-center">
                   <p className="text-red-600 mb-2">Failed to load products</p>
-                  <p className="text-gray-500 text-sm">
-                    Please try again later
+                  <p className="text-gray-500 text-sm mb-2">
+                    {productsErrorDetails instanceof Error 
+                      ? productsErrorDetails.message 
+                      : "Please try again later"}
+                  </p>
+                  <p className="text-gray-400 text-xs">
+                    Check console for more details
                   </p>
                 </div>
               </div>
@@ -352,18 +368,24 @@ export function ShopPage() {
                 }`}
               >
                 {products.map((product, index) => {
+                  // Determine price and originalPrice based on discount
+                  const hasDiscount = product.discountPercentage > 0 && product.priceAfterDiscount !== null;
+                  const displayPrice = hasDiscount ? product.priceAfterDiscount! : product.price;
+                  const originalPrice = hasDiscount ? product.price : undefined;
+
                   // Transform API product to ProductCard format
                   const productCardData = {
                     id: product._id,
                     image: product.images?.[0] || "",
                     name: product.name,
-                    price: 0, // Price not in API response, using 0 as placeholder
-                    rating: 4, // Rating not in API response, using default
-                    sale: product.discountPercentage > 0,
-                    salePercent:
-                      product.discountPercentage > 0
-                        ? `-${product.discountPercentage}%`
-                        : undefined,
+                    price: displayPrice,
+                    originalPrice: originalPrice,
+                    salesCount: product.salesCount,
+                    stock: product.stock,
+                    sale: hasDiscount,
+                    salePercent: hasDiscount
+                      ? `-${Math.round(product.discountPercentage)}%`
+                      : undefined,
                     category: product.category,
                     slug: product.slug,
                     discountPercentage: product.discountPercentage,

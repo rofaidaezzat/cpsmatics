@@ -10,7 +10,7 @@ import OurLatestNews from "../components/home/OurLatestNews";
 
 export function HomePage() {
   return (
-    <>
+    <div className="overflow-x-hidden max-w-full">
       <Hero />
       {/* Category Section */}
       <CategorySection />
@@ -28,7 +28,7 @@ export function HomePage() {
       <Testimonials />
       {/* OurLatestNews */}
       <OurLatestNews />
-    </>
+    </div>
   );
 }
 

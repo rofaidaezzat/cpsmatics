@@ -15,7 +15,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative h-[600px] flex items-center overflow-hidden bg-[#9B8B7E]">
+    <section className="relative h-[400px] md:h-[500px] lg:h-[600px] flex items-center overflow-hidden bg-[#9B8B7E] max-w-full">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img
@@ -68,7 +68,7 @@ export function Hero() {
       </button>
 
       {/* Content */}
-      <div className="container mx-auto lg:pl-24 px-4 relative z-10">
+      <div className="container mx-auto lg:pl-24 px-4 relative z-10 max-w-full">
         <div className="max-w-xl">
           <p className="text-white/80 font-bold mb-4 tracking-[0.3em] text-xs  uppercase">
             SHINE BRIGHT EVERYDAY

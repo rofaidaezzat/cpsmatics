@@ -69,8 +69,8 @@ export function Testimonials() {
   };
 
   return (
-    <section className="py-20 bg-white">
-      <div className="container mx-auto px-4">
+    <section className="py-20 bg-white mx-4 md:mx-8 lg:mx-12 mt-8 md:mt-12 lg:mt-16 overflow-x-hidden max-w-full">
+      <div className="container mx-auto px-4 max-w-full">
         <div className="flex flex-col lg:flex-row gap-12 items-start">
           {/* Left Side - Title and Button */}
           <div className="flex-shrink-0 w-full lg:w-80">
