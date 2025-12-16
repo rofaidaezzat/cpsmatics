@@ -1,8 +1,4 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "../../config/axios.config";
@@ -73,27 +69,22 @@ export function BeautyForEveryStory() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-12">
-          <p className="text-xs text-gray-500 mb-3 tracking-widest uppercase">
-            NEW COLLECTION
-          </p>
-          <h2 className="text-3xl md:text-4xl font-serif mb-8">
-            BEAUTY FOR EVERY STORY
-          </h2>
+          <h2 className="text-3xl md:text-4xl font-serif mb-8">Top Offers</h2>
         </div>
 
         {/* Products Grid with Navigation */}
         <div className="relative overflow-hidden">
-          {/* Navigation Arrows */}
+          {/* Navigation Arrows - Desktop */}
           <button
             onClick={handlePrev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-black text-white flex items-center justify-center hover:bg-gray-800 transition-colors rounded-full shadow-lg"
+            className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-rose-600 text-white items-center justify-center hover:bg-rose-700 transition-colors rounded-full shadow-lg"
             aria-label="Previous products"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={handleNext}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-black text-white flex items-center justify-center hover:bg-gray-800 transition-colors rounded-full shadow-lg"
+            className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-rose-600 text-white items-center justify-center hover:bg-rose-700 transition-colors rounded-full shadow-lg"
             aria-label="Next products"
           >
             <ChevronRight className="w-5 h-5" />
@@ -101,9 +92,9 @@ export function BeautyForEveryStory() {
 
           {/* Products Grid */}
           {isLoading ? (
-            <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide px-12 scroll-smooth">
+            <div className="flex gap-4 md:gap-6 overflow-x-auto pb-4 scrollbar-hide px-4 md:px-12 scroll-smooth">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex-shrink-0 w-48 group relative">
+                <div key={i} className="flex-shrink-0 w-40 sm:w-48 group relative">
                   <div className="relative overflow-hidden bg-gray-50">
                     <div className="aspect-square bg-gray-200 animate-pulse"></div>
                   </div>
@@ -113,20 +104,27 @@ export function BeautyForEveryStory() {
           ) : (
             <div
               ref={scrollContainerRef}
-              className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide px-12 scroll-smooth"
+              className="flex gap-4 md:gap-6 overflow-x-auto pb-4 scrollbar-hide px-4 md:px-12 scroll-smooth"
             >
               {products.map((product) => {
-                const hasDiscount = product.discountPercentage > 0 && product.priceAfterDiscount !== null;
-                const displayPrice = hasDiscount ? product.priceAfterDiscount! : product.price;
+                const hasDiscount =
+                  product.discountPercentage > 0 &&
+                  product.priceAfterDiscount !== null;
+                const displayPrice = hasDiscount
+                  ? product.priceAfterDiscount!
+                  : product.price;
                 const originalPrice = hasDiscount ? product.price : undefined;
 
                 return (
-                  <div key={product._id} className="flex-shrink-0 w-48 group relative">
+                  <div
+                    key={product._id}
+                    className="flex-shrink-0 w-40 sm:w-48 group relative"
+                  >
                     {/* Product Card */}
                     <div className="relative overflow-hidden bg-gray-50 hover:shadow-xl transition-shadow duration-300">
                       {/* Discount Badge */}
                       {hasDiscount && (
-                        <div className="absolute top-3 left-3 bg-black text-white px-2.5 py-1 text-xs font-bold z-10">
+                        <div className="absolute top-3 left-3 bg-rose-600 text-white px-2.5 py-1 text-xs font-bold z-10">
                           -{Math.round(product.discountPercentage)}%
                         </div>
                       )}
@@ -153,7 +151,7 @@ export function BeautyForEveryStory() {
 
                       {/* Add to Cart Button - Appears on Hover at Bottom */}
                       <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-20">
-                        <button className="w-full bg-white text-black py-3 px-4 font-medium text-sm border-t border-gray-200 hover:bg-black hover:text-white transition-colors duration-300 flex items-center justify-center gap-2">
+                        <button className="w-full bg-white text-rose-600 py-3 px-4 font-medium text-sm border-t border-gray-200 hover:bg-rose-600 hover:text-white transition-colors duration-300 flex items-center justify-center gap-2">
                           Add To Cart
                         </button>
                       </div>
@@ -182,6 +180,26 @@ export function BeautyForEveryStory() {
               })}
             </div>
           )}
+
+          {/* Mobile Navigation Buttons - Below Products */}
+          <div className="md:hidden flex justify-center gap-4 mt-6">
+            <button
+              onClick={handlePrev}
+              className="px-6 py-2.5 bg-rose-600 text-white rounded-full hover:bg-rose-700 transition-colors flex items-center justify-center gap-2 shadow-lg font-medium"
+              aria-label="Previous products"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="text-sm">Previous</span>
+            </button>
+            <button
+              onClick={handleNext}
+              className="px-6 py-2.5 bg-rose-600 text-white rounded-full hover:bg-rose-700 transition-colors flex items-center justify-center gap-2 shadow-lg font-medium"
+              aria-label="Next products"
+            >
+              <span className="text-sm">Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

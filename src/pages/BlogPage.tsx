@@ -222,7 +222,7 @@ export function BlogPage() {
             </div>
 
             {/* Blog Posts Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12 justify-items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mb-12 justify-items-center">
               {blogPosts.map((post) => (
                 <article
                   key={post._id}
@@ -282,45 +282,114 @@ export function BlogPage() {
             {/* Pagination */}
             {blogsData?.pagination &&
               blogsData.pagination.numberOfPages > 1 && (
-                <div className="flex justify-center gap-2 mt-12 mb-8">
-                  <button
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(1, prev - 1))
-                    }
-                    disabled={currentPage === 1}
-                    className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  {Array.from(
-                    { length: blogsData.pagination.numberOfPages },
-                    (_, i) => i + 1
-                  ).map((page) => (
+                <div className="flex flex-col items-center gap-4 mt-12 mb-8">
+                  {/* Pagination Info */}
+                  <div className="text-sm text-gray-600">
+                    Page {blogsData.pagination.currentPage} of{" "}
+                    {blogsData.pagination.numberOfPages} (
+                    {blogsData.results} total results)
+                  </div>
+
+                  {/* Pagination Controls */}
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {/* First Page */}
+                    {blogsData.pagination.currentPage > 2 && (
+                      <>
+                        <button
+                          onClick={() => setCurrentPage(1)}
+                          className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                        >
+                          1
+                        </button>
+                        {blogsData.pagination.currentPage > 3 && (
+                          <span className="px-2 py-2 text-gray-400">...</span>
+                        )}
+                      </>
+                    )}
+
+                    {/* Previous Page */}
+                    {blogsData.pagination.currentPage > 1 && (
+                      <button
+                        onClick={() =>
+                          setCurrentPage(blogsData.pagination.currentPage - 1)
+                        }
+                        className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                      >
+                        {blogsData.pagination.currentPage - 1}
+                      </button>
+                    )}
+
+                    {/* Current Page */}
                     <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-4 py-2 border transition-colors ${
-                        currentPage === page
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "border-gray-300 hover:border-rose-600 hover:text-rose-600"
-                      }`}
+                      className="px-4 py-2 bg-rose-600 text-white border border-rose-600 rounded-lg font-semibold"
                     >
-                      {page}
+                      {blogsData.pagination.currentPage}
                     </button>
-                  ))}
-                  <button
-                    onClick={() =>
-                      setCurrentPage((prev) =>
-                        Math.min(blogsData.pagination.numberOfPages, prev + 1)
-                      )
-                    }
-                    disabled={
-                      currentPage === blogsData.pagination.numberOfPages
-                    }
-                    className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
+
+                    {/* Next Page */}
+                    {blogsData.pagination.currentPage <
+                      blogsData.pagination.numberOfPages && (
+                      <button
+                        onClick={() =>
+                          setCurrentPage(blogsData.pagination.currentPage + 1)
+                        }
+                        className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                      >
+                        {blogsData.pagination.currentPage + 1}
+                      </button>
+                    )}
+
+                    {/* Last Page */}
+                    {blogsData.pagination.currentPage <
+                      blogsData.pagination.numberOfPages - 1 && (
+                      <>
+                        {blogsData.pagination.currentPage <
+                          blogsData.pagination.numberOfPages - 2 && (
+                          <span className="px-2 py-2 text-gray-400">...</span>
+                        )}
+                        <button
+                          onClick={() =>
+                            setCurrentPage(
+                              blogsData.pagination.numberOfPages
+                            )
+                          }
+                          className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                        >
+                          {blogsData.pagination.numberOfPages}
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Navigation Buttons */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.max(1, prev - 1))
+                      }
+                      disabled={blogsData.pagination.currentPage === 1}
+                      className="px-6 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-medium"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      onClick={() =>
+                        setCurrentPage((prev) =>
+                          Math.min(
+                            blogsData.pagination.numberOfPages,
+                            prev + 1
+                          )
+                        )
+                      }
+                      disabled={
+                        blogsData.pagination.currentPage ===
+                        blogsData.pagination.numberOfPages
+                      }
+                      className="px-6 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-medium"
+                    >
+                      Next
+                    </button>
+                  </div>
                 </div>
               )}
           </>

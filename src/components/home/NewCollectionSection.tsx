@@ -1,4 +1,9 @@
-import { ShoppingCart, ChevronLeft, ChevronRight, BarChart2 } from "lucide-react";
+import {
+  ShoppingCart,
+  ChevronLeft,
+  ChevronRight,
+  BarChart2,
+} from "lucide-react";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "../../config/axios.config";
@@ -64,7 +69,7 @@ export function NewCollectionSection() {
           {/* Title Section - Top on Mobile, Left on Desktop */}
           <div className="flex-shrink-0 w-full lg:w-64 text-center lg:text-left">
             <p className="text-xs text-gray-500 mb-3 tracking-widest">
-              BEST SELLERS
+              BEST SALES
             </p>
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-serif mb-4 lg:mb-6 leading-tight">
               MOST POPULAR
@@ -97,7 +102,10 @@ export function NewCollectionSection() {
             {isLoading ? (
               <div className="flex gap-3 md:gap-4 overflow-x-auto pb-4 scrollbar-hide px-8 md:px-12 scroll-smooth">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="flex-shrink-0 w-48 sm:w-56 md:w-64 group relative">
+                  <div
+                    key={i}
+                    className="flex-shrink-0 w-48 sm:w-56 md:w-64 group relative"
+                  >
                     <div className="relative overflow-hidden bg-white border border-gray-200">
                       <div className="aspect-square bg-gray-200 animate-pulse"></div>
                     </div>
@@ -141,7 +149,9 @@ export function NewCollectionSection() {
                         {product.salesCount !== undefined && (
                           <div className="flex items-center gap-1 mb-3 text-xs text-gray-600">
                             <BarChart2 className="w-3 h-3 text-rose-500" />
-                            <span className="font-medium">{product.salesCount} مبيعات</span>
+                            <span className="font-medium">
+                              {product.salesCount} sales
+                            </span>
                           </div>
                         )}
 

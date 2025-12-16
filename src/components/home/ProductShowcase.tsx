@@ -61,7 +61,7 @@ const ProductShowcase = () => {
       <div className="container mx-auto px-4">
         {/* Section Title */}
         <h2 className="text-4xl font-serif text-center mb-12 tracking-wide">
-          FOR ALL WALKS OF LIFE
+          Recent Products
         </h2>
 
         {/* Products Container */}

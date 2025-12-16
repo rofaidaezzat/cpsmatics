@@ -1,4 +1,4 @@
-import { Grid, List, ChevronDown, Filter, X } from "lucide-react";
+import { ChevronDown, Filter, X } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "../config/axios.config";
@@ -53,7 +53,6 @@ interface ProductsResponse {
 }
 
 export function ShopPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("default");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -68,7 +67,7 @@ export function ShopPage() {
       },
     });
 
-  // Fetch products with filtering
+  // Fetch products with filtering and sorting
   const {
     data: productsData,
     isLoading: productsLoading,
@@ -82,7 +81,15 @@ export function ShopPage() {
         params.category = selectedCategory;
       }
       if (sortBy !== "default") {
-        params.sort = sortBy;
+        // Map frontend sort values to backend sort parameters
+        const sortMap: Record<string, string> = {
+          "popularity": "-salesCount",
+          "rating": "-rating",
+          "latest": "-createdAt",
+          "price-low": "price",
+          "price-high": "-price",
+        };
+        params.sort = sortMap[sortBy] || sortBy;
       }
       const response = await axiosInstance.get("/api/v1/products", { params });
       console.log("Products API Response:", response.data);
@@ -279,42 +286,17 @@ export function ShopPage() {
                 )}
               </p>
               <div className="flex items-center gap-2 sm:gap-4">
-                {/* View Toggle */}
-                <div className="flex items-center gap-1 border border-rose-200 rounded-md overflow-hidden shadow-sm">
-                  <button
-                    onClick={() => setViewMode("grid")}
-                    className={`p-2 transition-all duration-200 ${
-                      viewMode === "grid"
-                        ? "bg-rose-600 text-white shadow-md"
-                        : "bg-white text-gray-600 hover:bg-rose-50"
-                    }`}
-                    aria-label="Grid view"
-                  >
-                    <Grid className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setViewMode("list")}
-                    className={`p-2 transition-all duration-200 ${
-                      viewMode === "list"
-                        ? "bg-rose-600 text-white shadow-md"
-                        : "bg-white text-gray-600 hover:bg-rose-50"
-                    }`}
-                    aria-label="List view"
-                  >
-                    <List className="w-4 h-4" />
-                  </button>
-                </div>
-
                 {/* Sort Dropdown */}
                 <div className="relative flex-1 sm:flex-initial">
                   <select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
+                    onChange={(e) => {
+                      setSortBy(e.target.value);
+                    }}
                     className="w-full sm:w-auto appearance-none border border-rose-200 rounded-md px-3 sm:px-4 py-2 pr-8 sm:pr-10 text-xs sm:text-sm focus:outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200 cursor-pointer bg-white shadow-sm hover:border-rose-300 transition-colors"
                   >
                     <option value="default">Default sorting</option>
                     <option value="popularity">Sort by popularity</option>
-                    <option value="rating">Sort by average rating</option>
                     <option value="latest">Sort by latest</option>
                     <option value="price-low">
                       Sort by price: low to high
@@ -360,13 +342,7 @@ export function ShopPage() {
                 </div>
               </div>
             ) : (
-              <div
-                className={`grid gap-4 sm:gap-6 ${
-                  viewMode === "grid"
-                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                    : "grid-cols-1"
-                }`}
-              >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {products.map((product, index) => {
                   // Determine price and originalPrice based on discount
                   const hasDiscount = product.discountPercentage > 0 && product.priceAfterDiscount !== null;
