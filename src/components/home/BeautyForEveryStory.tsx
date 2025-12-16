@@ -1,8 +1,13 @@
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
 import { axiosInstance } from "../../config/axios.config";
 import { useNavigate } from "react-router-dom";
+import { addToCart, updateQuantity } from "../../store/cartSlice";
+import type { CartItem } from "../../store/cartSlice";
+import type { RootState } from "../../store/store";
 
 interface Product {
   _id: string;
@@ -13,6 +18,12 @@ interface Product {
   images: string[];
   salesCount: number;
   stock: number;
+  inStock?: boolean;
+  category?: {
+    _id: string;
+    name: string;
+  };
+  slug?: string;
 }
 
 interface ProductsResponse {
@@ -27,6 +38,8 @@ interface ProductsResponse {
 export function BeautyForEveryStory() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const { data: productsData, isLoading } = useQuery<ProductsResponse>({
     queryKey: ["products-offers"],
@@ -41,6 +54,51 @@ export function BeautyForEveryStory() {
   });
 
   const products = productsData?.data?.products || [];
+
+  const handleAddToCart = (product: Product) => {
+    // Check if product is in stock
+    if (product.inStock === false || product.stock === 0) {
+      toast.error("Product is out of stock");
+      return;
+    }
+
+    // Calculate display price
+    const hasDiscount = product.discountPercentage > 0 && product.priceAfterDiscount !== null;
+    const displayPrice = hasDiscount ? product.priceAfterDiscount! : product.price;
+
+    // Check if product already exists in cart
+    const existingItem = cartItems.find((item) => item._id === product._id);
+    
+    if (existingItem) {
+      // Check stock limit
+      if (existingItem.quantity >= product.stock) {
+        toast.error(`Cannot add more. Only ${product.stock} items available in stock (${existingItem.quantity} already in cart)`);
+        return;
+      }
+      // Update quantity
+      const newQuantity = existingItem.quantity + 1;
+      if (newQuantity > product.stock) {
+        toast.error(`Cannot add more. Only ${product.stock} items available in stock`);
+        return;
+      }
+      dispatch(updateQuantity({ id: product._id, quantity: newQuantity }));
+      toast.success(`${product.name} quantity updated to ${newQuantity} in cart!`);
+    } else {
+      // Add new item to cart
+      const cartItem: CartItem = {
+        _id: product._id,
+        name: product.name,
+        image: product.images?.[0] || "",
+        price: displayPrice,
+        quantity: 1,
+        category: product.category,
+        slug: product.slug,
+        discountPercentage: product.discountPercentage,
+      };
+      dispatch(addToCart(cartItem));
+      toast.success(`${product.name} added to cart!`);
+    }
+  };
 
   const handlePrev = () => {
     if (scrollContainerRef.current) {
@@ -151,7 +209,11 @@ export function BeautyForEveryStory() {
 
                       {/* Add to Cart Button - Appears on Hover at Bottom */}
                       <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-20">
-                        <button className="w-full bg-white text-rose-600 py-3 px-4 font-medium text-sm border-t border-gray-200 hover:bg-rose-600 hover:text-white transition-colors duration-300 flex items-center justify-center gap-2">
+                        <button 
+                          onClick={() => handleAddToCart(product)}
+                          disabled={product.inStock === false || product.stock === 0}
+                          className="w-full bg-white text-rose-600 py-3 px-4 font-medium text-sm border-t border-gray-200 hover:bg-rose-600 hover:text-white transition-colors duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
                           Add To Cart
                         </button>
                       </div>

@@ -1,6 +1,7 @@
 import { ChevronDown, Filter, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { axiosInstance } from "../config/axios.config";
 import { ProductCard } from "../components/Shop/ProductCard";
 
@@ -53,9 +54,49 @@ interface ProductsResponse {
 }
 
 export function ShopPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [sortBy, setSortBy] = useState("default");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const prevCategoryRef = useRef<string | null>(null);
+  const prevSortByRef = useRef<string>("default");
+
+  // Derive category from URL query parameters using useMemo
+  const selectedCategory = useMemo(() => {
+    return searchParams.get("category") || null;
+  }, [searchParams]);
+
+  // Function to update category in URL
+  const setSelectedCategory = (category: string | null) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    if (category) {
+      newSearchParams.set("category", category);
+    } else {
+      newSearchParams.delete("category");
+    }
+    setSearchParams(newSearchParams, { replace: true });
+  };
+
+  // Reset to page 1 when category or sort changes
+  useEffect(() => {
+    // Only reset if category or sort actually changed
+    const categoryChanged = prevCategoryRef.current !== selectedCategory;
+    const sortChanged = prevSortByRef.current !== sortBy;
+    
+    if (categoryChanged || sortChanged) {
+      prevCategoryRef.current = selectedCategory;
+      prevSortByRef.current = sortBy;
+      // Schedule the state update for the next render cycle
+      requestAnimationFrame(() => {
+        setCurrentPage(1);
+      });
+    }
+  }, [selectedCategory, sortBy]);
+
+  // Scroll to top when category changes or page loads
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [selectedCategory, currentPage]);
 
   // Fetch categories
   const { data: categoriesData, isLoading: categoriesLoading } =
@@ -67,25 +108,27 @@ export function ShopPage() {
       },
     });
 
-  // Fetch products with filtering and sorting
+  // Fetch products with filtering, sorting, and pagination
   const {
     data: productsData,
     isLoading: productsLoading,
     isError: productsError,
     error: productsErrorDetails,
   } = useQuery<ProductsResponse>({
-    queryKey: ["products", selectedCategory, sortBy],
+    queryKey: ["products", selectedCategory, sortBy, currentPage],
     queryFn: async () => {
-      const params: Record<string, string> = {};
+      const params: Record<string, string> = {
+        page: currentPage.toString(),
+      };
       if (selectedCategory) {
         params.category = selectedCategory;
       }
       if (sortBy !== "default") {
         // Map frontend sort values to backend sort parameters
         const sortMap: Record<string, string> = {
-          "popularity": "-salesCount",
-          "rating": "-rating",
-          "latest": "-createdAt",
+          popularity: "-salesCount",
+          rating: "-rating",
+          latest: "-createdAt",
           "price-low": "price",
           "price-high": "-price",
         };
@@ -99,7 +142,7 @@ export function ShopPage() {
 
   const categories = categoriesData?.data?.categories || [];
   const products = productsData?.data?.products || [];
-  
+
   // Debug logging
   console.log("Products Data:", productsData);
   console.log("Products Array:", products);
@@ -169,9 +212,7 @@ export function ShopPage() {
                   <h3 className="text-base md:text-lg font-semibold text-gray-900">
                     Shop By Categories
                   </h3>
-                  <button className="hidden lg:block hover:text-rose-600 transition-colors">
-                    <span className="text-xl">−</span>
-                  </button>
+                  <button className="hidden lg:block hover:text-rose-600 transition-colors"></button>
                 </div>
                 <div className="space-y-2">
                   {/* All Products Option */}
@@ -275,7 +316,21 @@ export function ShopPage() {
                   <>
                     Showing{" "}
                     <span className="text-rose-600 font-semibold">
-                      {products.length > 0 ? 1 : 0}–{products.length}
+                      {products.length > 0
+                        ? productsData?.pagination?.currentPage
+                          ? (productsData.pagination.currentPage - 1) *
+                              (productsData.pagination.limit || 10) +
+                            1
+                          : 1
+                        : 0}
+                      –
+                      {productsData?.pagination?.currentPage
+                        ? Math.min(
+                            productsData.pagination.currentPage *
+                              (productsData.pagination.limit || 10),
+                            productsData?.results || 0
+                          )
+                        : products.length}
                     </span>{" "}
                     of{" "}
                     <span className="text-rose-600 font-semibold">
@@ -323,8 +378,8 @@ export function ShopPage() {
                 <div className="text-center">
                   <p className="text-red-600 mb-2">Failed to load products</p>
                   <p className="text-gray-500 text-sm mb-2">
-                    {productsErrorDetails instanceof Error 
-                      ? productsErrorDetails.message 
+                    {productsErrorDetails instanceof Error
+                      ? productsErrorDetails.message
                       : "Please try again later"}
                   </p>
                   <p className="text-gray-400 text-xs">
@@ -345,8 +400,12 @@ export function ShopPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {products.map((product, index) => {
                   // Determine price and originalPrice based on discount
-                  const hasDiscount = product.discountPercentage > 0 && product.priceAfterDiscount !== null;
-                  const displayPrice = hasDiscount ? product.priceAfterDiscount! : product.price;
+                  const hasDiscount =
+                    product.discountPercentage > 0 &&
+                    product.priceAfterDiscount !== null;
+                  const displayPrice = hasDiscount
+                    ? product.priceAfterDiscount!
+                    : product.price;
                   const originalPrice = hasDiscount ? product.price : undefined;
 
                   // Transform API product to ProductCard format
@@ -378,6 +437,122 @@ export function ShopPage() {
                 })}
               </div>
             )}
+
+            {/* Pagination */}
+            {productsData?.pagination &&
+              productsData.pagination.numberOfPages > 1 && (
+                <div className="flex flex-col items-center gap-4 mt-12 mb-8">
+                  {/* Pagination Info */}
+                  <div className="text-sm text-gray-600">
+                    Page {productsData.pagination.currentPage} of{" "}
+                    {productsData.pagination.numberOfPages} (
+                    {productsData.results} total results)
+                  </div>
+
+                  {/* Pagination Controls */}
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {/* First Page */}
+                    {productsData.pagination.currentPage > 2 && (
+                      <>
+                        <button
+                          onClick={() => setCurrentPage(1)}
+                          className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                        >
+                          1
+                        </button>
+                        {productsData.pagination.currentPage > 3 && (
+                          <span className="px-2 py-2 text-gray-400">...</span>
+                        )}
+                      </>
+                    )}
+
+                    {/* Previous Page */}
+                    {productsData.pagination.currentPage > 1 && (
+                      <button
+                        onClick={() =>
+                          setCurrentPage(
+                            productsData.pagination.currentPage - 1
+                          )
+                        }
+                        className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                      >
+                        {productsData.pagination.currentPage - 1}
+                      </button>
+                    )}
+
+                    {/* Current Page */}
+                    <button className="px-4 py-2 bg-rose-600 text-white border border-rose-600 rounded-lg font-semibold">
+                      {productsData.pagination.currentPage}
+                    </button>
+
+                    {/* Next Page */}
+                    {productsData.pagination.currentPage <
+                      productsData.pagination.numberOfPages && (
+                      <button
+                        onClick={() =>
+                          setCurrentPage(
+                            productsData.pagination.currentPage + 1
+                          )
+                        }
+                        className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                      >
+                        {productsData.pagination.currentPage + 1}
+                      </button>
+                    )}
+
+                    {/* Last Page */}
+                    {productsData.pagination.currentPage <
+                      productsData.pagination.numberOfPages - 1 && (
+                      <>
+                        {productsData.pagination.currentPage <
+                          productsData.pagination.numberOfPages - 2 && (
+                          <span className="px-2 py-2 text-gray-400">...</span>
+                        )}
+                        <button
+                          onClick={() =>
+                            setCurrentPage(
+                              productsData.pagination.numberOfPages
+                            )
+                          }
+                          className="px-4 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors rounded-lg"
+                        >
+                          {productsData.pagination.numberOfPages}
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Navigation Buttons */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.max(1, prev - 1))
+                      }
+                      disabled={productsData.pagination.currentPage === 1}
+                      className="px-6 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-medium"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      onClick={() =>
+                        setCurrentPage((prev) =>
+                          Math.min(
+                            productsData.pagination.numberOfPages,
+                            prev + 1
+                          )
+                        )
+                      }
+                      disabled={
+                        productsData.pagination.currentPage ===
+                        productsData.pagination.numberOfPages
+                      }
+                      className="px-6 py-2 border border-gray-300 hover:border-rose-600 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-medium"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
           </div>
         </div>
       </div>

@@ -117,10 +117,10 @@ export function ProductCard({
         <div className="flex items-center justify-center gap-4 mb-3 text-xs text-gray-600">
           <div className="flex items-center gap-1">
             <BarChart2 className="w-3 h-3 text-rose-500" />
-            <span className="font-medium">{salesCount} مبيعات</span>
+            <span className="font-medium">{salesCount} sales</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className="font-medium">المخزون:</span>
+            <span className="font-medium">Stock:</span>
             <span className={`font-semibold ${stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
               {stock}
             </span>

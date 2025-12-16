@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { axiosInstance } from "../../config/axios.config";
 
 interface Category {
@@ -16,6 +17,8 @@ interface CategoriesResponse {
 }
 
 const CategorySection = () => {
+  const navigate = useNavigate();
+  
   const { data: categoriesData, isLoading } = useQuery<CategoriesResponse>({
     queryKey: ["categories"],
     queryFn: async () => {
@@ -25,6 +28,10 @@ const CategorySection = () => {
   });
 
   const categories = categoriesData?.data?.categories || [];
+
+  const handleCategoryClick = (categoryId: string) => {
+    navigate(`/shop?category=${categoryId}`);
+  };
 
   if (isLoading) {
     return (
@@ -53,6 +60,7 @@ const CategorySection = () => {
           {categories.map((category) => (
             <div
               key={category._id}
+              onClick={() => handleCategoryClick(category._id)}
               className="flex flex-col items-center gap-3 cursor-pointer group"
             >
               {/* Circular Image Container */}

@@ -222,14 +222,14 @@ export function BlogPage() {
             </div>
 
             {/* Blog Posts Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mb-12 justify-items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mb-12">
               {blogPosts.map((post) => (
                 <article
                   key={post._id}
-                  className="relative flex flex-col w-80 rounded-xl bg-white bg-clip-border text-gray-700 shadow-md hover:shadow-xl transition-shadow duration-300 mx-auto"
+                  className="relative flex flex-col h-full w-full rounded-xl bg-white bg-clip-border text-gray-700 shadow-md hover:shadow-xl transition-shadow duration-300"
                 >
                   {/* Image Header */}
-                  <div className="relative mx-4 -mt-6 h-40 overflow-hidden rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-border text-white shadow-lg shadow-rose-500/40">
+                  <div className="relative mx-4 -mt-6 h-40 overflow-hidden rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-border text-white shadow-lg shadow-rose-500/40 flex-shrink-0">
                     <img
                       src={
                         post.images?.[0] ||
@@ -241,30 +241,30 @@ export function BlogPage() {
                   </div>
 
                   {/* Content */}
-                  <div className="p-6">
+                  <div className="p-6 flex-1 flex flex-col">
                     {post.category?.name && (
                       <span className="text-sm text-rose-600 mb-2 inline-block font-semibold">
                         {post.category.name}
                       </span>
                     )}
-                    <h5 className="mb-2 block font-sans text-xl font-semibold leading-snug tracking-normal text-gray-900 antialiased">
+                    <h5 className="mb-2 block font-sans text-xl font-semibold leading-snug tracking-normal text-gray-900 antialiased line-clamp-2 overflow-hidden">
                       {post.title}
                     </h5>
-                    <p className="block font-sans text-base font-light leading-relaxed text-gray-600 antialiased">
+                    <p className="block font-sans text-base font-light leading-relaxed text-gray-600 antialiased line-clamp-3 overflow-hidden flex-1">
                       {getExcerpt(post.content, 100)}
                     </p>
                   </div>
 
                   {/* Footer */}
-                  <div className="p-6 pt-0">
-                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                  <div className="p-6 pt-0 mt-auto">
+                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-4 flex-wrap">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
-                        {formatDate(post.createdAt)}
+                        <span className="truncate">{formatDate(post.createdAt)}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />
-                        {calculateReadTime(post.content)}
+                        <span className="truncate">{calculateReadTime(post.content)}</span>
                       </div>
                     </div>
                     <button

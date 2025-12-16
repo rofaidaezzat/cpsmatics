@@ -291,7 +291,7 @@ export function ProductDetailPage() {
             <div className="flex items-center gap-2 mb-4">
               <div className="flex items-center gap-1">
                 <span className="text-sm text-gray-600 font-medium">
-                  {product.salesCount} مبيعات
+                  {product.salesCount} sales
                 </span>
               </div>
             </div>
