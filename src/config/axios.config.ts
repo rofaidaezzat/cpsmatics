@@ -1,6 +1,6 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 export const axiosInstance = axios.create({
-    baseURL: "https://201c5f36d312.ngrok-free.app/", 
+    baseURL: "https://cosmatics-alpha.vercel.app/", 
     timeout: 10000, 
 });
 // 🔥 اضيفي الـ Token في كل request
