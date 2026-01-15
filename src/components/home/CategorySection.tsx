@@ -37,11 +37,11 @@ const CategorySection = () => {
     return (
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
-          <div className="flex justify-center items-center gap-8 flex-wrap">
+          <div className="flex items-center gap-8 overflow-x-auto pb-4 scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className="flex flex-col items-center gap-3"
+                className="flex flex-col items-center gap-3 flex-shrink-0"
               >
                 <div className="w-32 h-32 rounded-full bg-gray-200 animate-pulse"></div>
                 <div className="h-4 w-20 bg-gray-200 animate-pulse rounded"></div>
@@ -56,12 +56,12 @@ const CategorySection = () => {
   return (
     <section className="py-16 bg-white overflow-x-hidden max-w-full">
       <div className="container mx-auto px-4 max-w-full">
-        <div className="flex justify-center items-center gap-8 flex-wrap">
+        <div className="flex items-center gap-8 overflow-x-auto pb-4 scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
           {categories.map((category) => (
             <div
               key={category._id}
               onClick={() => handleCategoryClick(category._id)}
-              className="flex flex-col items-center gap-3 cursor-pointer group"
+              className="flex flex-col items-center gap-3 cursor-pointer group flex-shrink-0"
             >
               {/* Circular Image Container */}
               <div className="w-32 h-32 rounded-full overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 border-2 border-transparent group-hover:border-rose-200">
