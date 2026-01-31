@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface Testimonial {
   id: number;
@@ -73,7 +74,13 @@ export function Testimonials() {
       <div className="container mx-auto px-4 max-w-full">
         <div className="flex flex-col lg:flex-row gap-12 items-start">
           {/* Left Side - Title and Button */}
-          <div className="flex-shrink-0 w-full lg:w-80">
+          <motion.div 
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="flex-shrink-0 w-full lg:w-80"
+          >
             <p className="text-xs text-gray-600 mb-4 tracking-widest font-medium">
               TESTIMONIAL
             </p>
@@ -85,15 +92,22 @@ export function Testimonials() {
             <button className="border border-black px-8 py-3 hover:bg-black hover:text-white transition-all duration-300 text-sm font-medium tracking-wider w-full lg:w-auto">
               View All
             </button>
-          </div>
+          </motion.div>
 
           {/* Right Side - Testimonials Carousel */}
           <div className=" w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
+            <motion.div 
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8"
+            >
               {getVisibleTestimonials().map((testimonial) => (
-                <div
+                <motion.div
                   key={testimonial.id}
-                  className="bg-gray-200 p-8 rounded-lg hover:shadow-md transition-shadow duration-300"
+                  whileHover={{ y: -5 }}
+                  className="bg-gray-200 p-8 rounded-lg hover:shadow-md transition-all duration-300"
                 >
                   {/* Rating */}
                   <div className="flex gap-1 mb-4">
@@ -132,9 +146,9 @@ export function Testimonials() {
                       </p>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

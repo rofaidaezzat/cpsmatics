@@ -13,6 +13,7 @@ import { axiosInstance } from "../../config/axios.config";
 import { addToCart, updateQuantity } from "../../store/cartSlice";
 import type { CartItem } from "../../store/cartSlice";
 import type { RootState } from "../../store/store";
+import { motion } from "framer-motion";
 
 interface Product {
   _id: string;
@@ -128,7 +129,13 @@ export function NewCollectionSection() {
       <div className="container mx-auto px-4">
         <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 lg:gap-8">
           {/* Title Section - Top on Mobile, Left on Desktop */}
-          <div className="flex-shrink-0 w-full lg:w-64 text-center lg:text-left">
+          <motion.div 
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="flex-shrink-0 w-full lg:w-64 text-center lg:text-left"
+          >
             <p className="text-xs text-gray-500 mb-3 tracking-widest">
               BEST SALES
             </p>
@@ -143,10 +150,16 @@ export function NewCollectionSection() {
             >
               Shop All
             </button>
-          </div>
+          </motion.div>
 
           {/* Products Grid */}
-          <div className="flex-1 w-full relative overflow-hidden">
+          <motion.div 
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="flex-1 w-full relative overflow-hidden"
+          >
             {/* Navigation Arrows */}
             <button
               onClick={handlePrev}
@@ -234,7 +247,7 @@ export function NewCollectionSection() {
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

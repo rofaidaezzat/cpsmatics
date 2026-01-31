@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import heroImage from "../../assets/Återuppliva huden efter vintern_ En komplett rutin för vårhud.jpg";
+import { motion } from "framer-motion";
 
 export function Hero() {
   const navigate = useNavigate();
@@ -18,7 +19,10 @@ export function Hero() {
     <section className="relative h-[400px] md:h-[500px] lg:h-[600px] flex items-center overflow-hidden bg-[#9B8B7E] max-w-full">
       {/* Background Image */}
       <div className="absolute inset-0">
-        <img
+        <motion.img
+          initial={{ scale: 1.1 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
           src={heroImage}
           alt="Beauty cosmetics hero"
           className="w-full h-full object-cover"
@@ -70,18 +74,33 @@ export function Hero() {
       {/* Content */}
       <div className="container mx-auto lg:pl-24 px-4 relative z-10 max-w-full">
         <div className="max-w-xl">
-          <p className="text-white/80 font-bold mb-4 tracking-[0.3em] text-xs  uppercase">
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.8 }}
+            className="text-white/80 font-bold mb-4 tracking-[0.3em] text-xs  uppercase"
+          >
             SHINE BRIGHT EVERYDAY
-          </p>
-          <h2 className="text-5xl md:text-6xl text-white mb-8 font-serif leading-tight">
+          </motion.p>
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7, duration: 0.8 }}
+            className="text-5xl md:text-6xl text-white mb-8 font-serif leading-tight"
+          >
             FLAWLESS FINISH
-          </h2>
-          <button
+          </motion.h2>
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ delay: 0.9, duration: 0.5 }}
             onClick={() => navigate("/shop")}
             className="border-2 border-white text-white px-8 py-3 hover:bg-white hover:text-[#9B8B7E] transition-all duration-300 tracking-wider text-sm font-medium"
           >
             Discover Now
-          </button>
+          </motion.button>
         </div>
       </div>
     </section>

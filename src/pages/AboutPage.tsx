@@ -55,12 +55,12 @@ export function AboutPage() {
       <div className="relative h-96 flex items-center justify-center overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1736236560164-bc741c70bca5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWF1dHklMjBzdG9yZSUyMGludGVyaW9yfGVufDF8fHx8MTc2NDU5MDQyMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-          alt="About Cosmika"
+          alt="About Cosmatica"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/40"></div>
         <div className="relative z-10 text-center text-white">
-          <h1 className="text-5xl mb-4">About Cosmika</h1>
+          <h1 className="text-5xl mb-4">About Cosmatica</h1>
           <p className="text-xl">Redefining Beauty, Naturally</p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export function AboutPage() {
             <p className="text-rose-600 tracking-widest mb-4">OUR STORY</p>
             <h2 className="text-4xl mb-6">Where Beauty Meets Nature</h2>
             <p className="text-gray-700 leading-relaxed mb-6">
-              Founded in 2018, Cosmika was born from a simple belief: beauty
+              Founded in 2018, Cosmatica was born from a simple belief: beauty
               should be natural, sustainable, and accessible to everyone. Our
               founder, Emma Rodriguez, started this journey in her small
               laboratory with a vision to create products that not only enhance
@@ -173,7 +173,7 @@ export function AboutPage() {
             <div>
               <img
                 src="https://images.unsplash.com/photo-1552256028-2c58c3cbfa7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3NtZXRpY3MlMjBsYWJvcmF0b3J5fGVufDF8fHx8MTc2NDU5MDQyMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-                alt="Cosmika Laboratory"
+                alt="Cosmatica Laboratory"
                 className="w-full h-full object-cover"
               />
             </div>

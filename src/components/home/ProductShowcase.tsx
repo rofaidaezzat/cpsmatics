@@ -7,6 +7,7 @@ import { axiosInstance } from "../../config/axios.config";
 import { addToCart, updateQuantity } from "../../store/cartSlice";
 import type { CartItem } from "../../store/cartSlice";
 import type { RootState } from "../../store/store";
+import { motion } from "framer-motion";
 
 interface Product {
   _id: string;
@@ -119,9 +120,15 @@ const ProductShowcase = () => {
     <section className="py-16 bg-white relative">
       <div className="container mx-auto px-4">
         {/* Section Title */}
-        <h2 className="text-4xl font-serif text-center mb-12 tracking-wide">
+        <motion.h2 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-4xl font-serif text-center mb-12 tracking-wide"
+        >
           Recent Products
-        </h2>
+        </motion.h2>
 
         {/* Products Container */}
         <div className="relative">
@@ -160,14 +167,19 @@ const ProductShowcase = () => {
               ))}
             </div>
           ) : (
-            <div
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
               ref={scrollContainerRef}
               className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide scroll-smooth"
             >
               {products.map((product) => (
-                <div
+                <motion.div
                   key={product._id}
-                  className="flex-shrink-0 w-64 group relative bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-shadow duration-300"
+                  whileHover={{ y: -5 }}
+                  className="flex-shrink-0 w-64 group relative bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-all duration-300"
                 >
                   {/* Product Image */}
                   <div className="relative aspect-square bg-gradient-to-br from-rose-50 to-pink-50 overflow-hidden">
@@ -199,9 +211,9 @@ const ProductShowcase = () => {
                       Add To Cart
                     </button>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
       </div>

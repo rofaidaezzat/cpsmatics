@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "../config/axios.config";
 import type { RootState } from "../store/store";
+import { CartDrawer } from "./CartDrawer";
 
 interface HeaderProps {
   onNavigate: (page: string) => void;
@@ -32,6 +33,7 @@ interface ProductsResponse {
 function Navbar({ onNavigate, currentPage }: HeaderProps) {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [isShopMenuOpen, setIsShopMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -101,7 +103,7 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
         {/* Top Bar */}
-        <div className="flex items-center justify-between py-3 md:py-4">
+        <div className="flex items-center justify-between">
           <button
             className="lg:hidden"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -113,9 +115,11 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
           {/* Logo */}
           <Link to="/" className="flex-1 lg:flex-initial">
             <button className="flex items-center">
-              <h1 className="text-xl md:text-2xl tracking-wider text-rose-600">
-                COSMIKA
-              </h1>
+              <img 
+                src="/Gemini_Generated_Image_227n6s227n6s227n.png" 
+                alt="Cosmatica Logo" 
+                className="w-20 h-20 object-contain rounded-full" 
+              />
             </button>
           </Link>
 
@@ -299,7 +303,7 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
             </div>
 
             <button
-              onClick={() => onNavigate("cart")}
+              onClick={() => setIsCartOpen(true)}
               className="hover:text-rose-600 transition-colors p-1 relative"
               aria-label="Cart"
             >
@@ -471,7 +475,7 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
             <div className="flex items-center justify-around">
               <button
                 onClick={() => {
-                  onNavigate("cart");
+                  setIsCartOpen(true);
                   setIsMenuOpen(false);
                 }}
                 className="flex flex-col items-center gap-1 hover:text-rose-600 transition-colors relative"
@@ -488,6 +492,7 @@ function Navbar({ onNavigate, currentPage }: HeaderProps) {
           </div>
         </div>
       </div>
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </header>
   );
 }

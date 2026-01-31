@@ -17,7 +17,7 @@ export function FAQPage() {
         {
           question: "Can I modify or cancel my order?",
           answer:
-            "You can modify or cancel your order within 2 hours of placing it. Please contact our customer service team immediately at support@cosmika.com or call us at +1 (234) 567-890.",
+            "You can modify or cancel your order within 2 hours of placing it. Please contact our customer service team immediately at support@cosmatica.com or call us at +1 (234) 567-890.",
         },
         {
           question: "Do you offer gift cards?",
@@ -87,7 +87,7 @@ export function FAQPage() {
         {
           question: "Are your products cruelty-free?",
           answer:
-            "Yes! All Cosmika products are 100% cruelty-free and never tested on animals. We're certified by leading cruelty-free organizations and are proud advocates for ethical beauty.",
+            "Yes! All Cosmatica products are 100% cruelty-free and never tested on animals. We're certified by leading cruelty-free organizations and are proud advocates for ethical beauty.",
         },
         {
           question: "Are your products vegan?",

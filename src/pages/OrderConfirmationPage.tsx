@@ -1,42 +1,49 @@
 import { CheckCircle, Package, Mail, MapPin, CreditCard, Truck, ArrowRight, HelpCircle } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+
+interface OrderItem {
+  _id: string;
+  name: string;
+  image: string;
+  price: number;
+  quantity: number;
+}
+
+interface OrderDetails {
+  orderNumber: string;
+  orderDate: string;
+  estimatedDelivery: string;
+  email: string;
+  items: OrderItem[];
+  shippingAddress: {
+    name: string;
+    street: string;
+    city: string;
+    country: string;
+  };
+  paymentMethod: string;
+  subtotal: number;
+  shipping: number;
+  tax: number;
+  total: number;
+}
 
 export function OrderConfirmationPage() {
-  const orderDetails = {
-    orderNumber: "ORD-2024-12345",
-    orderDate: "December 1, 2024",
-    estimatedDelivery: "December 8-10, 2024",
-    email: "emma.johnson@email.com",
-    items: [
-      {
-        id: 1,
-        image:
-          "https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsaXBzdGljayUyMGNvc21ldGljc3xlbnwxfHx8fDE3NjQ1NzQ2Mzh8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-        name: "Luxury Matte Lipstick Collection",
-        price: 28.99,
-        quantity: 2,
-      },
-      {
-        id: 2,
-        image:
-          "https://images.unsplash.com/photo-1521223344201-d169129f7b7d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmYWNlJTIwY3JlYW0lMjBza2luY2FyZXxlbnwxfHx8fDE3NjQ1NzI0MzN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-        name: "Hydrating Face Cream",
-        price: 45.0,
-        quantity: 1,
-      },
-    ],
-    shippingAddress: {
-      name: "Emma Johnson",
-      street: "123 Main Street, Apt 4B",
-      city: "New York, NY 10001",
-      country: "United States",
-    },
-    paymentMethod: "•••• •••• •••• 4242",
-    subtotal: 102.98,
-    shipping: 5.99,
-    tax: 8.24,
-    total: 117.21,
-  };
+  const location = useLocation();
+  const navigate = useNavigate();
+  const orderDetails = location.state as OrderDetails;
+
+  useEffect(() => {
+    if (!orderDetails) {
+      navigate("/");
+    }
+  }, [orderDetails, navigate]);
+
+  if (!orderDetails) {
+    return null;
+  }
+
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-rose-50 via-white to-gray-50">
@@ -79,7 +86,7 @@ export function OrderConfirmationPage() {
                 <div className="space-y-4">
                   {orderDetails.items.map((item, index) => (
                     <div
-                      key={item.id}
+                      key={item._id}
                       className="flex gap-4 p-4 rounded-lg border border-gray-100 hover:bg-rose-50 hover:border-rose-200 transition-all duration-200"
                       style={{ animationDelay: `${index * 100}ms` }}
                     >

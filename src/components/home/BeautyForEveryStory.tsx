@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { addToCart, updateQuantity } from "../../store/cartSlice";
 import type { CartItem } from "../../store/cartSlice";
 import type { RootState } from "../../store/store";
+import { motion } from "framer-motion";
 
 interface Product {
   _id: string;
@@ -127,7 +128,15 @@ export function BeautyForEveryStory() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-serif mb-8">Top Offers</h2>
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-3xl md:text-4xl font-serif mb-8"
+          >
+            Top Offers
+          </motion.h2>
         </div>
 
         {/* Products Grid with Navigation */}
@@ -160,7 +169,11 @@ export function BeautyForEveryStory() {
               ))}
             </div>
           ) : (
-            <div
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
               ref={scrollContainerRef}
               className="flex gap-4 md:gap-6 overflow-x-auto pb-4 scrollbar-hide px-4 md:px-12 scroll-smooth"
             >
@@ -179,7 +192,10 @@ export function BeautyForEveryStory() {
                     className="flex-shrink-0 w-40 sm:w-48 group relative"
                   >
                     {/* Product Card */}
-                    <div className="relative overflow-hidden bg-gray-50 hover:shadow-xl transition-shadow duration-300">
+                    <motion.div 
+                      whileHover={{ y: -5 }}
+                      className="relative overflow-hidden bg-gray-50 hover:shadow-xl transition-shadow duration-300"
+                    >
                       {/* Discount Badge */}
                       {hasDiscount && (
                         <div className="absolute top-3 left-3 bg-rose-600 text-white px-2.5 py-1 text-xs font-bold z-10">
@@ -217,7 +233,7 @@ export function BeautyForEveryStory() {
                           Add To Cart
                         </button>
                       </div>
-                    </div>
+                    </motion.div>
 
                     {/* Product Info */}
                     <div className="mt-4 px-1">
@@ -240,7 +256,7 @@ export function BeautyForEveryStory() {
                   </div>
                 );
               })}
-            </div>
+            </motion.div>
           )}
 
           {/* Mobile Navigation Buttons - Below Products */}

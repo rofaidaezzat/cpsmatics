@@ -4,8 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import {
-  Heart,
-  Share2,
   ShoppingCart,
   Minus,
   Plus,
@@ -372,12 +370,7 @@ export function ProductDetailPage() {
                 <ShoppingCart className="w-5 h-5" />
                 Add to Cart
               </button>
-              <button className="border border-gray-300 hover:border-rose-600 hover:text-rose-600 p-4 transition-colors">
-                <Heart className="w-6 h-6" />
-              </button>
-              <button className="border border-gray-300 hover:border-rose-600 hover:text-rose-600 p-4 transition-colors">
-                <Share2 className="w-6 h-6" />
-              </button>
+             
             </div>
 
             <button 

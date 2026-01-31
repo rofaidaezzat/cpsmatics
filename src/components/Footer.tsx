@@ -39,7 +39,7 @@ const Footer = () => {
         {/* Logo + Address */}
         <div>
           <h1 className="text-3xl font-bold tracking-wide mb-4">
-            <span className="border px-2 text-white">cosmika</span>
+            <span className="border px-2 text-white">Cosmatica</span>
           </h1>
           <p className="text-sm">
             99 New Theme St. XY, USA 12345
