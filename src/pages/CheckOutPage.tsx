@@ -1,6 +1,6 @@
-import { CreditCard, Lock, Truck, CheckCircle2, Package, Loader2, Banknote } from "lucide-react";
+import { CreditCard, Lock, CheckCircle2, Package, Loader2, Banknote } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import type { RootState } from "../store/store";
@@ -22,7 +22,7 @@ interface ShippingAddress {
 export function CheckoutPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [shippingMethod, setShippingMethod] = useState("standard");
+  const [shippingMethod] = useState("standard");
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const cartItems = useSelector((state: RootState) => state.cart.items);

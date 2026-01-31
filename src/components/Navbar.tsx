@@ -8,7 +8,6 @@ import type { RootState } from "../store/store";
 import { CartDrawer } from "./CartDrawer";
 
 interface HeaderProps {
-  onNavigate: (page: string) => void;
   currentPage: string;
 }
 
@@ -30,7 +29,7 @@ interface ProductsResponse {
   };
 }
 
-function Navbar({ onNavigate, currentPage }: HeaderProps) {
+function Navbar({ currentPage }: HeaderProps) {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
